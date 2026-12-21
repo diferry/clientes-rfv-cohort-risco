@@ -1,0 +1,86 @@
+/// Previsões feitas em datas passadas, só com o que se sabia nelas, comparadas com o que aconteceu (cenário sem campanha, ritmo médio). Sem relação com as outras tabelas.
+table fBacktestCarteira
+	lineageTag: 882e12eb-edf7-5649-a68f-d3d0bc5054fa
+
+	/// Fim de mês em que a previsão foi feita.
+	column 'Data da previsão'
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 40fab798-a49e-5bf3-9961-ce2f4241efde
+		summarizeBy: none
+		sourceColumn: origem
+
+	/// Distância entre a previsão e o resultado.
+	column 'Meses à frente (backtest)'
+		dataType: int64
+		formatString: 0
+		lineageTag: d3d8e9af-7f94-51e8-8e20-0424c0aa67ae
+		summarizeBy: none
+		sourceColumn: meses
+
+	/// Trimestres observados até a data da previsão.
+	column 'Trimestres de treino'
+		dataType: int64
+		formatString: 0
+		lineageTag: 9e3fe78a-8908-547b-ba52-5eb2fcf1edca
+		summarizeBy: none
+		sourceColumn: trimestres_de_treino
+
+	/// O que o modelo previu.
+	column 'Base ativa prevista (backtest)'
+		dataType: double
+		formatString: #,0
+		lineageTag: a6b633e2-d969-54a2-acbd-5f9de8002c7a
+		summarizeBy: none
+		sourceColumn: base_ativa_prevista
+
+	/// O que aconteceu.
+	column 'Base ativa real'
+		dataType: double
+		formatString: #,0
+		lineageTag: 3828b2d2-58cb-5ea2-a9e1-2a1bb4edb748
+		summarizeBy: none
+		sourceColumn: base_ativa_real
+
+	/// Receita do trimestre prevista.
+	column 'Receita prevista (backtest)'
+		dataType: double
+		formatString: "R$" #,0
+		lineageTag: 1da0cbdf-c0cb-5edf-b84b-4764b9c96eb2
+		summarizeBy: none
+		sourceColumn: receita_prevista
+
+	/// Receita do trimestre que aconteceu.
+	column 'Receita real'
+		dataType: double
+		formatString: "R$" #,0
+		lineageTag: ec893e9e-d2a7-51df-800d-327a9fdbef49
+		summarizeBy: none
+		sourceColumn: receita_real
+
+	/// Previsto ÷ real − 1.
+	column 'Erro na base ativa'
+		dataType: double
+		formatString: +0%;-0%;0%
+		lineageTag: 1d789fe0-f0c3-517d-81d3-d65432394586
+		summarizeBy: none
+		sourceColumn: erro_base
+
+	/// Previsto ÷ real − 1.
+	column 'Erro na receita'
+		dataType: double
+		formatString: +0%;-0%;0%
+		lineageTag: 3733582a-e2ac-503b-b4d1-639fd080e1d0
+		summarizeBy: none
+		sourceColumn: erro_receita
+
+	partition fBacktestCarteira = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaSaida & "fBacktestCarteira.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"origem", "meses", "trimestres_de_treino", "base_ativa_prevista", "base_ativa_real", "receita_prevista", "receita_real", "erro_base", "erro_receita"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"origem", type date}, {"meses", Int64.Type}, {"trimestres_de_treino", Int64.Type}, {"base_ativa_prevista", type number}, {"base_ativa_real", type number}, {"receita_prevista", type number}, {"receita_real", type number}, {"erro_base", type number}, {"erro_receita", type number}} )
+				in
+				    Tipos
+

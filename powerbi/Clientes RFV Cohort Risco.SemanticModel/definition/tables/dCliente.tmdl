@@ -1,0 +1,178 @@
+/// Um cliente por linha, com nome fictício e o que é fixo dele: primeira compra, safra, desconto de entrada e as saídas estatísticas do Python (CLV de 12 meses e probabilidade de estar ativo na data de posição).
+table dCliente
+	lineageTag: f09acc8a-39b7-5234-8ca1-f71f21fcf8cf
+
+	/// Código do cliente (chave).
+	column 'Cliente'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 3e87400c-1461-5c7f-bb8a-f54fd8d68b6a
+		summarizeBy: none
+		sourceColumn: cliente_id
+
+	/// Nome fictício (Fulano, Beltrano, Cicrano...). Nenhum nome real está na base.
+	column 'Nome'
+		dataType: string
+		lineageTag: cfdcbb42-0a14-5b47-9f1f-8e86dc975891
+		summarizeBy: none
+		sourceColumn: nome
+
+	/// Data da primeira compra válida.
+	column 'Primeira compra'
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 239e3aed-34c0-5506-bf2a-99be72d59f31
+		summarizeBy: none
+		sourceColumn: primeira_compra
+
+	/// Mês da primeira compra (o cohort agrupa por ele).
+	column 'Safra'
+		dataType: dateTime
+		formatString: mmm/yy
+		lineageTag: 31406129-794a-5279-a677-a9e6ea82a817
+		summarizeBy: none
+		sourceColumn: safra
+
+	/// Verdadeiro quando a primeira compra caiu nos meses de aquecimento da base: o cliente já existia e não forma safra.
+	column 'Cliente antigo'
+		dataType: boolean
+		lineageTag: e876ca25-1acb-5427-a8e7-382ec2669f61
+		summarizeBy: none
+		sourceColumn: cliente_antigo
+
+	/// Loja da primeira compra.
+	column 'Loja de entrada'
+		dataType: string
+		lineageTag: 3ba112e0-1df9-5f94-961e-ee6ffaa40592
+		summarizeBy: none
+		sourceColumn: loja_entrada
+
+	/// Verdadeiro quando a primeira compra teve desconto.
+	column 'Entrou com desconto'
+		dataType: boolean
+		lineageTag: 04054141-9764-5484-a157-db71491b5f51
+		summarizeBy: none
+		sourceColumn: entrou_com_desconto
+
+	/// Desconto da primeira compra em % do valor bruto: sem desconto, até 10%, 10 a 20%, 20 a 30%, mais de 30%.
+	column 'Faixa de desconto na entrada'
+		dataType: string
+		lineageTag: 894d2887-1cd6-553f-b477-266a7f81307b
+		summarizeBy: none
+		sourceColumn: faixa_desconto_entrada
+		sortByColumn: 'Ordem da faixa de desconto'
+
+	/// 1 = sem desconto ... 5 = mais de 30%.
+	column 'Ordem da faixa de desconto'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: d9fa47be-d431-55c0-9734-3c8dee998ae2
+		summarizeBy: none
+		sourceColumn: ordem_faixa_desconto
+
+	/// Valor gasto nos 12 meses a partir da primeira compra. Só clientes de safra com 12 meses completos de história.
+	column 'Receita nos 12 meses da entrada'
+		dataType: double
+		formatString: "R$" #,0.00
+		lineageTag: 4db3f1c5-415f-5269-b8ce-483fdf095fd1
+		summarizeBy: none
+		sourceColumn: receita_12m_entrada
+
+	/// Verdadeiro quando o cliente voltou em até 12 meses da primeira compra (só safras com 12 meses de história).
+	column 'Recomprou em 12 meses'
+		dataType: boolean
+		lineageTag: 18ed15a0-0a19-59df-90a1-741be52b67e2
+		summarizeBy: none
+		sourceColumn: recomprou_12m
+
+	/// Segmento RFV calculado pelo Python na data de posição. Para o segmento em outra data, use as medidas RFV.
+	column 'Segmento na posição'
+		dataType: string
+		lineageTag: 92c69445-5c4d-588e-85f4-d80ddf6b5548
+		summarizeBy: none
+		sourceColumn: segmento_na_posicao
+		sortByColumn: 'Ordem do segmento na posição'
+
+	/// 1 = Campeões ... 13 = Inativos.
+	column 'Ordem do segmento na posição'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: c3f78203-17c6-510f-a0d0-249b102a15c1
+		summarizeBy: none
+		sourceColumn: ordem_segmento_posicao
+
+	/// Probabilidade de o cliente ainda estar ativo na data de posição (modelo MBG/NBD).
+	column 'P(ativo)'
+		dataType: double
+		formatString: 0%
+		lineageTag: 1ffcacda-829e-515d-bba7-3981e2c61687
+		summarizeBy: none
+		sourceColumn: p_ativo
+
+	/// Compras esperadas nos 12 meses seguintes à posição (MBG/NBD).
+	column 'Compras previstas em 12 meses'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 091ecc72-b77d-504c-8b33-86250f1bf4d6
+		summarizeBy: sum
+		sourceColumn: compras_previstas_12m
+
+	/// Valor esperado do cliente nos 12 meses seguintes: compras previstas × gasto esperado por compra (MBG/NBD + Gamma-Gamma).
+	column 'CLV 12 meses'
+		dataType: double
+		formatString: "R$" #,0.00
+		lineageTag: 9dbebf58-d5cb-58f4-b8b4-731c63002d10
+		summarizeBy: sum
+		sourceColumn: clv
+
+	/// Clientes de safra: positivou (segunda compra em até 90 dias), não positivou, ou na janela (primeira compra há menos de 90 dias e ainda sem a segunda). Vazio para clientes antigos.
+	column 'Status da positivação'
+		dataType: string
+		lineageTag: e7760012-22a5-5b53-a883-861dc2562c2a
+		summarizeBy: none
+		sourceColumn: status_positivacao
+
+	/// Verdadeiro quando a segunda compra veio em até 90 dias. Vazio quando o rótulo ainda não fechou (primeira compra há menos de 90 dias) e para clientes antigos.
+	column 'Positivou em 90 dias'
+		dataType: boolean
+		lineageTag: 885af709-7ed3-5767-b448-b871b46fa1c0
+		summarizeBy: none
+		sourceColumn: positivou_90d
+
+	/// Dias entre a primeira e a segunda compra (vazio se não voltou).
+	column 'Dias até a segunda compra'
+		dataType: double
+		formatString: #,0
+		lineageTag: 1501cd0d-2d19-5c87-acba-82fcf02953bb
+		summarizeBy: none
+		sourceColumn: dias_ate_segunda
+
+	/// Dias da primeira compra até a data de posição.
+	column 'Dias desde a primeira compra'
+		dataType: double
+		formatString: #,0
+		lineageTag: bde727d0-dc7a-555c-8b49-d530b95f8600
+		summarizeBy: none
+		sourceColumn: dias_desde_primeira
+
+	/// Só para quem está na janela: chance de ainda fazer a segunda compra, pelo tempo de silêncio desde a primeira (notebook 10).
+	column 'Chance de positivar'
+		dataType: double
+		formatString: 0%
+		lineageTag: cb99d6bc-bdf3-5770-8ae7-bd096ce9c5e6
+		summarizeBy: sum
+		sourceColumn: chance_positivar
+
+	partition dCliente = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaSaida & "dCliente.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"cliente_id", "nome", "primeira_compra", "safra", "cliente_antigo", "loja_entrada", "entrou_com_desconto", "faixa_desconto_entrada", "ordem_faixa_desconto", "receita_12m_entrada", "recomprou_12m", "segmento_na_posicao", "ordem_segmento_posicao", "p_ativo", "compras_previstas_12m", "clv", "status_positivacao", "positivou_90d", "dias_ate_segunda", "dias_desde_primeira", "chance_positivar"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"cliente_id", Int64.Type}, {"nome", type text}, {"primeira_compra", type date}, {"safra", type date}, {"cliente_antigo", type logical}, {"loja_entrada", type text}, {"entrou_com_desconto", type logical}, {"faixa_desconto_entrada", type text}, {"ordem_faixa_desconto", Int64.Type}, {"receita_12m_entrada", type number}, {"recomprou_12m", type logical}, {"segmento_na_posicao", type text}, {"ordem_segmento_posicao", Int64.Type}, {"p_ativo", type number}, {"compras_previstas_12m", type number}, {"clv", type number}, {"status_positivacao", type text}, {"positivou_90d", type logical}, {"dias_ate_segunda", type number}, {"dias_desde_primeira", type number}, {"chance_positivar", type number}} )
+				in
+				    Tipos
+

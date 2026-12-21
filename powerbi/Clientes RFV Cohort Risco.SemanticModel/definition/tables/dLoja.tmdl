@@ -1,0 +1,38 @@
+/// As quatro lojas da rede, com nome fictício por zona.
+table dLoja
+	lineageTag: e8ff559a-f7cb-57ba-8b7e-975abc069655
+
+	/// Código da loja (chave).
+	column 'Loja id'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 2bd53542-6c7c-5812-a455-043ca468161e
+		summarizeBy: none
+		sourceColumn: loja_id
+
+	/// Zona Sul, Zona Leste, Zona Oeste ou Zona Norte.
+	column 'Loja'
+		dataType: string
+		lineageTag: 2be26928-0708-5509-90cb-f215b7086583
+		summarizeBy: none
+		sourceColumn: loja
+
+	/// Primeiro dia com venda da loja.
+	column 'Início das vendas'
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 82a8757e-5813-530a-918c-0b5e4a09eac5
+		summarizeBy: none
+		sourceColumn: inicio_vendas
+
+	partition dLoja = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaSaida & "dLoja.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"loja_id", "loja", "inicio_vendas"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"loja_id", Int64.Type}, {"loja", type text}, {"inicio_vendas", type date}} )
+				in
+				    Tipos
+

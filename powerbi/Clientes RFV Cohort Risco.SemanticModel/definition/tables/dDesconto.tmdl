@@ -1,0 +1,48 @@
+/// Parâmetro do simulador de campanhas (escolha na segmentação). Sem relação com as outras tabelas.
+table dDesconto
+	lineageTag: a9f328dc-c7fc-5189-a7af-6ae319ff719e
+
+	/// Cupom em % do ticket, válido em uma compra. 0% = só contato.
+	column 'Desconto'
+		dataType: string
+		lineageTag: 03614fe1-727c-5666-a816-dbd1f87cb8b1
+		summarizeBy: none
+		sourceColumn: rotulo
+		sortByColumn: 'Ordem (Desconto)'
+
+	/// Desconto como fração do ticket.
+	column 'Valor (Desconto)'
+		dataType: double
+		formatString: 0%
+		isHidden
+		lineageTag: 91d5b3f8-ec44-57a8-95dd-dfdade9a51ca
+		summarizeBy: none
+		sourceColumn: valor
+
+	/// Ordem de apresentação.
+	column 'Ordem (Desconto)'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: bdf438fd-aae4-5db4-b608-daf55b2c3d10
+		summarizeBy: none
+		sourceColumn: ordem
+
+	/// Verdadeiro no valor de config/negocio.toml.
+	column 'Padrão (Desconto)'
+		dataType: boolean
+		isHidden
+		lineageTag: d4bb6bc8-5def-5699-a061-27b1d3aef821
+		summarizeBy: none
+		sourceColumn: padrao
+
+	partition dDesconto = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaSaida & "dDesconto.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"rotulo", "valor", "ordem", "padrao"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"rotulo", type text}, {"valor", type number}, {"ordem", Int64.Type}, {"padrao", type logical}} )
+				in
+				    Tipos
+

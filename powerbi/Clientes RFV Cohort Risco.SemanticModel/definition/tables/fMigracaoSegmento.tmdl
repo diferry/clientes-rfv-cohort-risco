@@ -1,0 +1,64 @@
+/// Quantos clientes passaram de um segmento RFV para outro entre duas posições trimestrais seguidas (notebook 06). Clientes novos ficam de fora.
+table fMigracaoSegmento
+	lineageTag: 74d4d26d-4ac0-506e-ba6d-4fcec9a6eeec
+
+	/// Fim do trimestre de chegada.
+	column 'Posição de chegada'
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: bd580d05-099b-5d60-ace5-8949672b7e44
+		summarizeBy: none
+		sourceColumn: posicao
+
+	/// Segmento na posição anterior.
+	column 'Segmento de origem'
+		dataType: string
+		lineageTag: 665535d9-0eac-5dc7-8c2f-de9d4b7ea1c9
+		summarizeBy: none
+		sourceColumn: segmento_origem
+		sortByColumn: 'Ordem da origem'
+
+	/// Segmento na posição de chegada.
+	column 'Segmento de destino'
+		dataType: string
+		lineageTag: 8549c1e3-5cab-5b25-b74c-60b9a7e7b6f5
+		summarizeBy: none
+		sourceColumn: segmento_destino
+		sortByColumn: 'Ordem do destino'
+
+	/// Clientes que fizeram a passagem.
+	column 'Clientes'
+		dataType: int64
+		formatString: 0
+		lineageTag: f7ed53f1-14c9-52b2-9c27-36576e540733
+		summarizeBy: sum
+		sourceColumn: clientes
+
+	/// Ordem do segmento de origem.
+	column 'Ordem da origem'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 851318ba-db92-52ce-864a-1643386e1aba
+		summarizeBy: none
+		sourceColumn: ordem_origem
+
+	/// Ordem do segmento de destino.
+	column 'Ordem do destino'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: b9a6ab04-8d5e-5c3f-98a1-ad919ac75f29
+		summarizeBy: none
+		sourceColumn: ordem_destino
+
+	partition fMigracaoSegmento = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaSaida & "fMigracaoSegmento.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"posicao", "segmento_origem", "segmento_destino", "clientes", "ordem_origem", "ordem_destino"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"posicao", type date}, {"segmento_origem", type text}, {"segmento_destino", type text}, {"clientes", Int64.Type}, {"ordem_origem", Int64.Type}, {"ordem_destino", Int64.Type}} )
+				in
+				    Tipos
+

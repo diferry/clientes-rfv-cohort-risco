@@ -1,0 +1,46 @@
+/// Janela de ativação do cliente novo (notebook 10): quando acontecem as segundas compras e a chance de ainda positivar para quem não voltou depois de d dias. Sem relação com as outras tabelas.
+table fJanelaPositivacao
+	lineageTag: cc6e2f7e-e5c3-57fa-87c0-30ec8ff75511
+
+	/// Dias desde a primeira compra (0 a 180).
+	column 'Dias desde a primeira compra'
+		dataType: int64
+		formatString: 0
+		lineageTag: 5e4db55d-8a86-5255-8456-bc0273d6c354
+		summarizeBy: none
+		sourceColumn: dias
+
+	/// Parte das segundas compras (até 180 dias) já feitas até este dia.
+	column '% das segundas compras'
+		dataType: double
+		formatString: 0%
+		lineageTag: ddf0b504-9748-515e-b64e-12e17d2bf596
+		summarizeBy: none
+		sourceColumn: pct_das_segundas
+
+	/// Parte de todos os clientes novos que já fizeram a segunda compra até este dia.
+	column '% dos novos já positivados'
+		dataType: double
+		formatString: 0%
+		lineageTag: 2f1ac4f8-1dc2-5029-bbba-2801379ba086
+		summarizeBy: none
+		sourceColumn: pct_dos_novos
+
+	/// Chance de positivar em 90 dias para quem ainda não voltou depois deste número de dias (até 90).
+	column 'Chance se não voltou'
+		dataType: double
+		formatString: 0%
+		lineageTag: 4b784a62-1e7d-5385-9639-c2c80466e78b
+		summarizeBy: none
+		sourceColumn: chance_se_nao_voltou
+
+	partition fJanelaPositivacao = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaSaida & "fJanelaPositivacao.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"dias", "pct_das_segundas", "pct_dos_novos", "chance_se_nao_voltou"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"dias", Int64.Type}, {"pct_das_segundas", type number}, {"pct_dos_novos", type number}, {"chance_se_nao_voltou", type number}} )
+				in
+				    Tipos
+

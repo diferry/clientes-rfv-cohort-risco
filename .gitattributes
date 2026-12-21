@@ -1,0 +1,5 @@
+# fica fora da copia publica (tem a lista de referencias privadas)
+tools/montar_publico.py export-ignore
+# geradores internos: o PBIP publico vem pronto; o motor das telas nao e distribuido
+tools/telas.py export-ignore
+tools/gerar_pbip.py export-ignore

@@ -1,0 +1,22 @@
+/// Meses desde a safra (0 a 23), eixo das colunas do cohort. Sem relação com as outras tabelas.
+table dMesesDesdeSafra
+	lineageTag: 11428c0b-005f-5c66-bd38-9cb8f5c61b8d
+
+	/// 0 = mês da primeira compra; k = k meses depois.
+	column 'Meses desde a safra'
+		dataType: int64
+		formatString: 0
+		lineageTag: 59f53e2a-7d7a-59aa-9186-16208658ccc7
+		summarizeBy: none
+		sourceColumn: meses_desde_safra
+
+	partition dMesesDesdeSafra = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaSaida & "dMesesDesdeSafra.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"meses_desde_safra"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"meses_desde_safra", Int64.Type}} )
+				in
+				    Tipos
+

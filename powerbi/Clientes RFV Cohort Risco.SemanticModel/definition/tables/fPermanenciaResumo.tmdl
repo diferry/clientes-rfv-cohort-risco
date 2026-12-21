@@ -1,0 +1,60 @@
+/// Resumo da permanência por grupo (notebook 10).
+table fPermanenciaResumo
+	lineageTag: e4ea4f4c-4413-5358-b46b-dfada88eaca3
+
+	/// Como os clientes são divididos.
+	column 'Recorte'
+		dataType: string
+		lineageTag: 41f2fe3a-d66b-5c72-800b-a5ef0972c092
+		summarizeBy: none
+		sourceColumn: recorte
+
+	/// Grupo dentro do recorte.
+	column 'Grupo'
+		dataType: string
+		lineageTag: d5a95ce3-ad2a-54c9-a9de-c8a7312b2f6c
+		summarizeBy: none
+		sourceColumn: grupo
+
+	/// Clientes de safra no grupo.
+	column 'Clientes'
+		dataType: int64
+		formatString: #,0
+		lineageTag: b036f3ea-7bc8-5453-9329-c5de198b0bc1
+		summarizeBy: sum
+		sourceColumn: clientes
+
+	/// Dias médios na base ativa nos primeiros 365 dias (área sob a curva). 90 é o mínimo, por definição.
+	column 'Dias de vida no 1º ano'
+		dataType: double
+		formatString: #,0
+		lineageTag: f63bfbd8-18ec-5152-9238-845fc1b76155
+		summarizeBy: none
+		sourceColumn: dias_de_vida_1o_ano
+
+	/// Parte ainda na base ativa 182 dias depois da primeira compra.
+	column 'Ativos em 6 meses'
+		dataType: double
+		formatString: 0%
+		lineageTag: 93af1d84-6d77-52d8-ad83-868514645845
+		summarizeBy: none
+		sourceColumn: ativos_em_6_meses
+
+	/// Parte ainda na base ativa 365 dias depois da primeira compra.
+	column 'Ativos em 1 ano'
+		dataType: double
+		formatString: 0%
+		lineageTag: e9172e3b-1788-5143-a5a3-abda8dd4f7c6
+		summarizeBy: none
+		sourceColumn: ativos_em_1_ano
+
+	partition fPermanenciaResumo = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaSaida & "fPermanenciaResumo.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"recorte", "grupo", "clientes", "dias_de_vida_1o_ano", "ativos_em_6_meses", "ativos_em_1_ano"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"recorte", type text}, {"grupo", type text}, {"clientes", Int64.Type}, {"dias_de_vida_1o_ano", type number}, {"ativos_em_6_meses", type number}, {"ativos_em_1_ano", type number}} )
+				in
+				    Tipos
+

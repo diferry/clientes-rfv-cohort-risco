@@ -1,0 +1,22 @@
+/// Eixo do gráfico do simulador (uplift de 0 a 20 p.p.). Sem relação com as outras tabelas.
+table dUpliftEixo
+	lineageTag: 654a2399-f559-58f8-b43e-20c6cc1a4edd
+
+	/// Uplift simulado no eixo do gráfico.
+	column 'Uplift no eixo (p.p.)'
+		dataType: double
+		formatString: 0.0
+		lineageTag: e3f28a98-b826-5a86-9730-372a3c605ada
+		summarizeBy: none
+		sourceColumn: uplift_pp
+
+	partition dUpliftEixo = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaSaida & "dUpliftEixo.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"uplift_pp"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"uplift_pp", type number}} )
+				in
+				    Tipos
+

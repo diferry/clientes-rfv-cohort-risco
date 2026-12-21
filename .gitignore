@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+*.pyc
+# nada de base real neste repositorio
+dados/real/
+*.csv
+# saidas locais; o parquet do Power BI vai junto para o PBIP abrir sem rodar o Python
+saida/*
+!saida/powerbi/

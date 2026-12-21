@@ -1,0 +1,41 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table fPedido
+ref table dCliente
+ref table dCalendario
+ref table dLoja
+ref table dSegmento
+ref table dGradeRFV
+ref table dCorteRFV
+ref table dParametroRFV
+ref table fRiscoCliente
+ref table fMigracaoSegmento
+ref table fEfeitoEntrega
+ref table fComparacaoCupom
+ref table fJanelaPositivacao
+ref table fPermanencia
+ref table fPermanenciaResumo
+ref table fCausaPerda
+ref table fCausaTestada
+ref table fPublicoCampanha
+ref table fTesteCampanha
+ref table dUplift
+ref table dDesconto
+ref table dCustoContato
+ref table dMargem
+ref table dValorVolta
+ref table dUpliftEixo
+ref table fPrevisaoCarteira
+ref table fBacktestCarteira
+ref table dMesesDesdeSafra
+ref table Medidas
+ref table Pedaco
+ref table 'Dicionário do Modelo'

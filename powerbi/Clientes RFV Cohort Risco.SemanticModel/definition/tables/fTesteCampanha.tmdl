@@ -1,0 +1,64 @@
+/// Desenho do teste com grupo de controle (metade do público sem campanha): clientes necessários para detectar cada uplift (95% de confiança, poder de 80%) e meses de fluxo do segmento para juntá-los (notebook 12). Sem relação com as outras tabelas.
+table fTesteCampanha
+	lineageTag: 39cbec44-9a58-534f-b2cb-69e370f98748
+
+	/// Público do teste.
+	column 'Segmento'
+		dataType: string
+		lineageTag: 84b3dd62-7505-504a-bbd1-5c67379746ad
+		summarizeBy: none
+		sourceColumn: segmento
+		sortByColumn: 'Ordem do público'
+
+	/// 1 = Campeões ... 13 = Inativos.
+	column 'Ordem do público'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 604da62a-d09a-56ef-add8-8bb6551dec7c
+		summarizeBy: none
+		sourceColumn: ordem_segmento
+
+	/// Uplift que o teste precisa enxergar.
+	column 'Uplift a detectar'
+		dataType: string
+		lineageTag: 4df9055e-aeba-5a29-896d-34b6e02c5c96
+		summarizeBy: none
+		sourceColumn: uplift
+		sortByColumn: 'Uplift a detectar (p.p.)'
+
+	/// Uplift em pontos percentuais.
+	column 'Uplift a detectar (p.p.)'
+		dataType: double
+		formatString: 0.0
+		isHidden
+		lineageTag: 8e0658fd-da6f-5200-a49a-56df0c44db1e
+		summarizeBy: none
+		sourceColumn: uplift_pp
+
+	/// Campanha + controle.
+	column 'Clientes no teste'
+		dataType: int64
+		formatString: #,0
+		lineageTag: e8b88e97-582f-5aee-836d-4347c4580b4b
+		summarizeBy: none
+		sourceColumn: clientes_no_teste
+
+	/// Clientes no teste ÷ entradas por mês no segmento.
+	column 'Meses de fluxo'
+		dataType: double
+		formatString: 0.0
+		lineageTag: c94de63f-a1fa-57e9-a8b7-181408b708d9
+		summarizeBy: none
+		sourceColumn: meses_de_fluxo
+
+	partition fTesteCampanha = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaSaida & "fTesteCampanha.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"segmento", "ordem_segmento", "uplift", "uplift_pp", "clientes_no_teste", "meses_de_fluxo"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"segmento", type text}, {"ordem_segmento", Int64.Type}, {"uplift", type text}, {"uplift_pp", type number}, {"clientes_no_teste", Int64.Type}, {"meses_de_fluxo", type number}} )
+				in
+				    Tipos
+

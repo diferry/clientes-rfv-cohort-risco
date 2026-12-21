@@ -1,0 +1,31 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.0.0/schema.json",
+  "pageOrder": [
+    "h01capa000",
+    "h02rfv0000",
+    "h03cohort0",
+    "h04novos00",
+    "h05risco00",
+    "h06perdas0",
+    "h07campanh",
+    "h13cesta00",
+    "h14fidelid",
+    "h08previsa",
+    "h12metas00",
+    "h09descont",
+    "h10operaca",
+    "h11migraca",
+    "p00home000",
+    "p01rfv0000",
+    "p02cohort0",
+    "p07novos00",
+    "p03risco00",
+    "p08perdas0",
+    "p09campanh",
+    "p10previsa",
+    "p04cupom00",
+    "p05operaca",
+    "p06migraca"
+  ],
+  "activePageName": "h01capa000"
+}

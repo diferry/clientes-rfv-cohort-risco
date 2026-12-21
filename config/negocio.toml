@@ -1,0 +1,212 @@
+# Parametros de negocio do case. Para usar em outro negocio, ajuste aqui e rode o pipeline:
+#   cd src && uv run python -m clientes.exportar     (parquet do Power BI)
+#   atualizar o relatorio no Power BI Desktop e regenerar a Home: py -3.13 -X utf8 tools/glossario.py --apply
+# Como escolher os cortes: notebook 02, secao "Os cortes fazem sentido?" (chance de voltar por faixa de recencia).
+
+[negocio]
+nome = "Churras Brasa (food service, delivery)"
+ciclo = "hábito semanal a mensal: metade das recompras em até 12 dias"
+
+[rfv]
+# nota de recencia: dias sem comprar ATE o corte (nota 5, 4, 3, 2, 1). Acima do ultimo corte o cliente sai da base ativa.
+recencia_ate = [7, 14, 21, 30, 90]
+# depois de sair da base ativa, ate quantos dias ainda vale tentar recuperar (segmento "Recuperáveis"); acima, "Inativos"
+recuperavel_ate = 180
+# nota de frequencia: minimo de dias com compra na janela (nota 5, 4, 3, 2, 1)
+frequencia_minima = [13, 9, 5, 2, 1]
+# janela da frequencia e do valor, em dias
+janela = 365
+
+[risco]
+# horizonte do abandono (dias sem comprar depois da posicao) e minimo de compras para entrar na matriz
+horizonte = 90
+compras_minimas = 2
+
+[campanha]
+# HIPOTESES do simulador (a base nao tem historico de campanha nem margem). Ajuste ao seu negocio; o Power BI deixa
+# variar todas elas. O que vem dos dados (chance natural de voltar, valor de uma volta, ticket) nao fica aqui.
+margem = 0.30          # margem de contribuicao sobre a receita
+custo_contato = 0.15   # R$ por cliente contatado (mensagem, disparo), na escala de valores da base
+desconto = 0.15        # cupom de recuperacao: fracao do ticket, valido em uma compra
+uplift_contato = 2.0   # p.p. a mais de volta em 90 dias com contato sem cupom (cenario base)
+uplift_cupom = 5.0     # p.p. a mais de volta em 90 dias com contato + cupom (cenario base)
+
+# ------------------------------------------------------------------------------------------------------------------
+# Perfis e campanhas por segmento: quem e o cliente, o que ele representa para o negocio e como trata-lo.
+# Texto de negocio (ajuste ao seu); os numeros de cada segmento (clientes, receita, recencia, ticket) vem dos dados.
+# Aparecem na Home do Power BI, no painel da tela RFV e no simulador de campanhas. "quem" + "campanha" formam a
+# acao sugerida curta (coluna acao_sugerida). Campos: quem, representa, objetivo, campanha, oferta, canal, kpi.
+
+[segmentos."Campeões"]
+quem = "Compram toda semana e há poucos dias."
+representa = "O núcleo da receita recorrente: poucos clientes, ticket acima da média. São a referência do que é um bom cliente."
+objetivo = "Manter e ouvir; transformar em promotores da marca."
+campanha = "Reconhecer, não dar desconto."
+oferta = "Brinde surpresa (sobremesa, chopp, café) a cada tantos pedidos; prova de lançamentos; convite para avaliar o cardápio."
+canal = "WhatsApp pessoal, assinado pela loja."
+kpi = "Seguir Campeão no trimestre seguinte; frequência mantida."
+
+[segmentos."Leais"]
+quem = "Frequência alta e constante, com uma a duas semanas sem comprar."
+representa = "A maior fatia da receita da base ativa: é quem sustenta a operação no dia a dia."
+objetivo = "Subir para Campeões: encurtar o intervalo e aumentar o ticket."
+campanha = "Programa de pontos e combos para subir o ticket."
+oferta = "Pontos em dobro nos dias de menor movimento; combo com bebida ou sobremesa (cross-sell)."
+canal = "WhatsApp e canal próprio (site, cardápio digital)."
+kpi = "Ticket médio e dias entre compras."
+
+[segmentos."Fiéis em potencial"]
+quem = "Compraram há pouco e algumas vezes no ano."
+representa = "A esteira que forma os Leais de amanhã: muitos clientes, ticket na média."
+objetivo = "Transformar a recompra em hábito."
+campanha = "Incentivo para a próxima compra virar hábito."
+oferta = "Benefício progressivo: na terceira compra do mês, frete grátis ou sobremesa."
+canal = "WhatsApp automático e canal próprio."
+kpi = "Chegar a 5 dias com compra em 12 meses."
+
+[segmentos."Novos clientes"]
+quem = "Primeira compra há até uma semana."
+representa = "A porta de entrada da carteira; a maioria não faz a segunda compra."
+objetivo = "Garantir a segunda compra em até 30 dias, o momento decisivo."
+campanha = "Boas-vindas com convite para a segunda compra e pedido de identificação."
+oferta = "Cupom de segunda compra válido por 14 dias, condicionado ao cadastro (celular ou WhatsApp)."
+canal = "Mensagem no próprio pedido e WhatsApp."
+kpi = "Positivação: segunda compra em até 30 dias."
+
+[segmentos."Promissores"]
+quem = "Uma compra, há uma a duas semanas."
+representa = "Novos que ainda não voltaram; a chance de voltar cai a cada semana de silêncio."
+objetivo = "Trazer de volta antes de completar 30 dias."
+campanha = "Lembrete com sugestão do prato que pediram."
+oferta = "O prato da primeira compra com bebida cortesia."
+canal = "WhatsApp automático."
+kpi = "Segunda compra em até 30 dias."
+
+[segmentos."Em atenção"]
+quem = "Ritmo médio e esfriando: duas a três semanas sem comprar."
+representa = "Clientes bons que começam a escorregar; recuperar agora custa pouco."
+objetivo = "Contato antes que caiam para Em risco."
+campanha = "Contato sem cupom, com novidades do cardápio."
+oferta = "Novidade ou prato da estação, sem desconto."
+canal = "WhatsApp."
+kpi = "Compra em até 30 dias."
+
+[segmentos."Hibernando"]
+quem = "Poucas compras e duas a três semanas sem voltar."
+representa = "Valor individual baixo: reativar só se for barato."
+objetivo = "Reativar com custo mínimo."
+campanha = "Oferta de reativação de baixo custo."
+oferta = "Combo do dia."
+canal = "Disparo automático (WhatsApp ou e-mail)."
+kpi = "Taxa de volta e custo por cliente que volta."
+
+[segmentos."Em risco"]
+quem = "Compravam com frequência e estão há mais de um mês sem voltar."
+representa = "Grande parte da perda esperada: receita relevante em jogo."
+objetivo = "Reter: é a prioridade da matriz de risco."
+campanha = "Contato pessoal perguntando o motivo; oferta só se houver motivo operacional."
+oferta = "Pesquisa curta (duas perguntas) em troca de um benefício na volta."
+canal = "WhatsApp pessoal ou ligação da loja."
+kpi = "Volta em 90 dias; perda esperada evitada."
+
+[segmentos."Não pode perder"]
+quem = "Eram dos que mais compravam e sumiram há mais de um mês."
+representa = "Frequência e ticket mais altos entre os que estão saindo: cada um vale muito."
+objetivo = "Recuperar com contato direto antes que virem Recuperáveis."
+campanha = "Contato direto do gerente e oferta forte."
+oferta = "Entender o que mudou (atraso, preço, concorrente); prato favorito por conta da casa."
+canal = "Ligação ou WhatsApp pessoal."
+kpi = "Volta em 30 dias."
+
+[segmentos."Dormentes"]
+quem = "Pouca frequência e três a quatro semanas sem comprar."
+representa = "Valor baixo, ainda na base ativa."
+objetivo = "Lembrar a marca a custo baixo."
+campanha = "Régua automática de lembrete."
+oferta = "Frete grátis nos dias de menor movimento."
+canal = "Disparo automático."
+kpi = "Volta em 60 dias."
+
+[segmentos."Perdidos"]
+quem = "Uma ou duas compras e mais de um mês sem voltar."
+representa = "Muitos clientes, pouco valor cada; a maior parte não volta."
+objetivo = "Não gastar mais do que vale."
+campanha = "Só campanha de baixo custo."
+oferta = "Datas fortes (aniversário, feriado, jogo)."
+canal = "Disparo em massa."
+kpi = "Custo por cliente recuperado."
+
+[segmentos."Recuperáveis"]
+quem = "Saíram da base ativa há pouco (de 3 a 6 meses sem comprar)."
+representa = "O maior estoque de receita passada que ainda volta com alguma frequência."
+objetivo = "Recuperar os de maior valor antes de virarem Inativos."
+campanha = "Público da campanha de recuperação; aqui o cupom pode se pagar."
+oferta = "Cupom de volta com validade curta."
+canal = "WhatsApp e e-mail."
+kpi = "Volta em 90 dias e resultado da campanha."
+
+[segmentos."Inativos"]
+quem = "Sem compra há mais de 6 meses."
+representa = "Base histórica; a volta é rara."
+objetivo = "Reativar em massa só se o custo for quase zero."
+campanha = "Só reativação em massa de custo zero."
+oferta = "Oferta de reencontro em datas fortes."
+canal = "E-mail ou disparo em massa."
+kpi = "Custo por cliente reativado."
+
+# ------------------------------------------------------------------------------------------------------------------
+# Matriz de valor (estilo BCG): frequencia x ticket medio dos clientes ativos com 2 ou mais compras em 12 meses.
+# O ponto medio e a mediana de cada eixo; cada quadrante tem uma politica. Texto de negocio, ajuste ao seu.
+[quadrantes."Estrelas"]
+regra = "frequência e ticket acima da mediana"
+quem = "Compram muito e gastam bem: o núcleo da receita."
+campanha = "Reconhecimento e exclusividade; proteger do concorrente, sem desconto."
+
+[quadrantes."Habituais"]
+regra = "frequência acima e ticket abaixo da mediana"
+quem = "Vêm sempre, mas gastam pouco por vez."
+campanha = "Subir o ticket: combos, bebida e sobremesa junto (cross-sell), porção maior."
+
+[quadrantes."Ocasionais de valor"]
+regra = "frequência abaixo e ticket acima da mediana"
+quem = "Gastam bem quando vêm, mas vêm pouco."
+campanha = "Trazer mais vezes: lembrete no intervalo típico, benefício na próxima compra."
+
+[quadrantes."Esporádicos"]
+regra = "frequência e ticket abaixo da mediana"
+quem = "Pouca frequência e ticket baixo."
+campanha = "Custo mínimo: régua automática; investir só se mudarem de quadrante."
+
+[metas]
+# orcamento do trimestre para campanhas (contato + cupom), na escala de valores da base. O plano otimo
+# (clientes.metas.otimizar) escolhe quem contatar e com qual oferta para maximizar a margem esperada.
+orcamento = 1000.0
+# metas fixas por indicador; 0 = usar a meta calculada (plano otimo; para captacao, o piso de sustentacao)
+captacao = 0       # clientes novos por mes
+positivacao = 0    # fracao dos novos com 2a compra em ate 30 dias (ex.: 0.30)
+retencao = 0       # fracao de quem comprou no mes anterior e comprou de novo
+recuperacao = 0    # clientes por mes que voltam depois de mais de 90 dias
+
+[cesta]
+# categorias dos itens (nomes da base mascarada). Prato puxa o pedido; bebida e extra sao o que se oferece junto.
+pratos = ["Churras", "Hambúrguer", "Sanduba", "Marmitex", "Pizza", "Combo"]
+bebidas = ["Bebidas", "Sucos", "Cerveja"]
+extras = ["Entradas", "Porções", "Sobremesas"]
+suporte_min = 0.003   # par que aparece em pelo menos 0,3% dos pedidos entra nas regras (mlxtend fpgrowth)
+pedidos_min = 200     # segmento com menos pedidos com prato nao define o anexo-alvo
+
+[fidelidade]
+# HIPOTESES do programa de fidelidade progressivo (cartao: a cada N pedidos identificados, um brinde). Custos na escala
+# de valores da base (custo do brinde para a casa, nao o preco de venda). A tela deixa variar N, brinde e uplift.
+a_cada = 5                     # pedidos identificados por brinde
+brindes = [["Café", 1.5], ["Sobremesa", 4.0], ["Chopp", 5.0]]
+uplift = 0.10                  # frequencia a mais de quem entra no programa (cenario base)
+meta_identificacao = 0.30      # % dos pedidos de salao, ficha e balcao identificados que o programa persegue
+canais_sem_id = ["Salão", "Ficha / Senha", "Balcão"]   # tipo de pedido onde a casa nao pede identificacao hoje
+# politicas de engajamento sugeridas: [nome, troca, para quem, por que]
+politicas = [
+  ["Identificação no caixa", "CPF ou celular no pedido em troca de ponto no cartão", "salão, ficha e balcão", "hoje 0% desses pedidos têm cliente; sem identificação não há régua nem RFV"],
+  ["Pesquisa curta", "3 perguntas no WhatsApp em troca de cupom na próxima compra", "novos e promissores", "ouve o motivo da 1ª compra e já marca a 2ª"],
+  ["Brinde progressivo", "a cada N pedidos, café, sobremesa ou chopp", "leais, fiéis em potencial, em risco", "recompensa a frequência sem dar desconto no ticket"],
+  ["Benefício condicionado", "desconto só com pedido acima do ticket médio", "habituais de ticket baixo", "sobe o ticket em vez de dar margem"],
+]

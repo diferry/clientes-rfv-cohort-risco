@@ -1,0 +1,177 @@
+/// Um pedido por linha, de todas as lojas e canais, válido ou cancelado, com o status de entrega. Base de vendas, do RFV e do cohort. Para compras de clientes, filtre cancelado = falso e identificado = verdadeiro.
+table fPedido
+	lineageTag: 97af7153-fb08-53ce-a4e9-02668285ab0e
+
+	/// Número do pedido (chave).
+	column 'Pedido'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: c51e7ba7-f536-5445-8e25-ac685334bb67
+		summarizeBy: none
+		sourceColumn: pedido_id
+
+	/// Data do pedido (deslocada por um número fixo de semanas na máscara).
+	column 'Data'
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 7c8ee3d2-e723-575e-a6a2-d84a02008493
+		summarizeBy: none
+		sourceColumn: data
+
+	/// Hora do pedido (0 a 23).
+	column 'Hora'
+		dataType: int64
+		formatString: 0
+		lineageTag: 5c94b14c-a03f-5017-b392-eb6163e383f0
+		summarizeBy: none
+		sourceColumn: hora
+
+	/// Diurno ou Noturno.
+	column 'Turno'
+		dataType: string
+		lineageTag: 5d840ece-0501-55be-862c-c00bdcc6a75a
+		summarizeBy: none
+		sourceColumn: turno
+
+	/// Código da loja (liga com dLoja).
+	column 'Loja'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: a8168be1-5271-5f76-8f4f-13ee91cab73e
+		summarizeBy: none
+		sourceColumn: loja_id
+
+	/// Delivery, Salão, Ficha ou Balcão.
+	column 'Tipo de pedido'
+		dataType: string
+		lineageTag: ab14bab0-6a93-5a05-b644-61aff1551465
+		summarizeBy: none
+		sourceColumn: tipo
+
+	/// Canal de venda: iFood, Site próprio, Salão etc. Entre os clientes identificados, 99% entram pelo iFood.
+	column 'Canal'
+		dataType: string
+		lineageTag: bd763e14-2857-5750-993c-43cac23b8157
+		summarizeBy: none
+		sourceColumn: canal
+
+	/// Código do cliente (liga com dCliente). Vazio quando o pedido não identifica o cliente.
+	column 'Cliente'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 4e0364fa-d892-5209-8ba9-16d71bfc9e10
+		summarizeBy: none
+		sourceColumn: cliente_id
+
+	/// Verdadeiro quando o pedido foi cancelado. Cancelados ficam fora de vendas, RFV e cohort.
+	column 'Cancelado'
+		dataType: boolean
+		lineageTag: 94b3deba-e379-5ac3-8d1d-6a1b9bf90218
+		summarizeBy: none
+		sourceColumn: cancelado
+
+	/// Valor pago do pedido, já com o desconto (R$, escala mascarada por um fator fixo).
+	column 'Valor'
+		dataType: double
+		formatString: "R$" #,0.00
+		lineageTag: 81517293-1522-5acf-ba19-a64671912661
+		summarizeBy: sum
+		sourceColumn: valor
+
+	/// Desconto concedido no pedido (R$).
+	column 'Desconto'
+		dataType: double
+		formatString: "R$" #,0.00
+		lineageTag: 03cb8c84-6ac4-5b83-b7d8-05da52cecdcf
+		summarizeBy: sum
+		sourceColumn: desconto
+
+	/// Acréscimo cobrado no pedido (R$).
+	column 'Acréscimo'
+		dataType: double
+		formatString: "R$" #,0.00
+		lineageTag: 3a71e8cd-3f57-53cf-9b4d-2452692126d4
+		summarizeBy: sum
+		sourceColumn: acrescimo
+
+	/// Taxa de entrega cobrada (R$).
+	column 'Taxa de entrega'
+		dataType: double
+		formatString: "R$" #,0.00
+		lineageTag: 63588673-9d56-5098-b382-f50d703b8d0b
+		summarizeBy: sum
+		sourceColumn: taxa_entrega
+
+	/// Situação no sistema de entrega: Entregue, Em andamento ou Cancelado.
+	column 'Situação da entrega'
+		dataType: string
+		lineageTag: 2c3eaf07-2b27-5603-87cd-7b0e8a5932c3
+		summarizeBy: none
+		sourceColumn: situacao
+
+	/// Etapa que mais demorou no pedido: Cozinha, Espera do motoboy ou Entrega.
+	column 'Gargalo'
+		dataType: string
+		lineageTag: e54fc3ad-7748-5fea-b483-316b88b50609
+		summarizeBy: none
+		sourceColumn: gargalo
+
+	/// Tempo total do pedido entregue, em minutos. Só pedidos entregues entre 5 e 180 min; fora disso, vazio.
+	column 'Minutos de entrega'
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 104f48f8-7e7e-5cef-923c-751359d54148
+		summarizeBy: none
+		sourceColumn: minutos_entrega
+
+	/// Faixa do tempo de entrega (até 30 min ... 120 a 180 min).
+	column 'Faixa de entrega'
+		dataType: string
+		lineageTag: 8e280d13-5c08-5681-afe6-9190303f2b07
+		summarizeBy: none
+		sourceColumn: faixa_entrega
+		sortByColumn: 'Ordem da faixa de entrega'
+
+	/// 1 = até 30 min ... 7 = 120 a 180 min.
+	column 'Ordem da faixa de entrega'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 2bf33bb7-bb14-5e91-8942-0eeb5f39190b
+		summarizeBy: none
+		sourceColumn: ordem_faixa_entrega
+
+	/// Verdadeiro quando a entrega passou de 75 minutos.
+	column 'Entrega lenta'
+		dataType: boolean
+		lineageTag: 0bba3524-1df8-50b8-95ac-42d1f464a3f0
+		summarizeBy: none
+		sourceColumn: entrega_lenta
+
+	/// Verdadeiro quando o pedido teve desconto.
+	column 'Com desconto'
+		dataType: boolean
+		lineageTag: 54def204-ea13-53c6-bcc7-ee62689493b2
+		summarizeBy: none
+		sourceColumn: com_desconto
+
+	/// Verdadeiro quando o pedido tem cliente identificado.
+	column 'Identificado'
+		dataType: boolean
+		lineageTag: 2e3b3dd8-e8a0-5b4d-b4e9-b38b5ec59c63
+		summarizeBy: none
+		sourceColumn: identificado
+
+	partition fPedido = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaSaida & "fPedido.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"pedido_id", "data", "hora", "turno", "loja_id", "tipo", "canal", "cliente_id", "cancelado", "valor", "desconto", "acrescimo", "taxa_entrega", "situacao", "gargalo", "minutos_entrega", "faixa_entrega", "ordem_faixa_entrega", "entrega_lenta", "com_desconto", "identificado"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"pedido_id", Int64.Type}, {"data", type date}, {"hora", Int64.Type}, {"turno", type text}, {"loja_id", Int64.Type}, {"tipo", type text}, {"canal", type text}, {"cliente_id", Int64.Type}, {"cancelado", type logical}, {"valor", type number}, {"desconto", type number}, {"acrescimo", type number}, {"taxa_entrega", type number}, {"situacao", type text}, {"gargalo", type text}, {"minutos_entrega", type number}, {"faixa_entrega", type text}, {"ordem_faixa_entrega", Int64.Type}, {"entrega_lenta", type logical}, {"com_desconto", type logical}, {"identificado", type logical}} )
+				in
+				    Tipos
+

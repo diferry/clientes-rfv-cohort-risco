@@ -1,0 +1,48 @@
+/// Parâmetro do simulador de campanhas (escolha na segmentação). Sem relação com as outras tabelas.
+table dMargem
+	lineageTag: 0eb3a8d9-d32c-59bb-8f75-c8a82bd201d9
+
+	/// Margem de contribuição sobre a receita (hipótese: a base não traz custos).
+	column 'Margem'
+		dataType: string
+		lineageTag: 914f481f-db13-50b4-b772-e7535f3ccc94
+		summarizeBy: none
+		sourceColumn: rotulo
+		sortByColumn: 'Ordem (Margem)'
+
+	/// Margem como fração.
+	column 'Valor (Margem)'
+		dataType: double
+		formatString: 0%
+		isHidden
+		lineageTag: dd30caa9-4afc-5aad-82bd-f0e0b0395c77
+		summarizeBy: none
+		sourceColumn: valor
+
+	/// Ordem de apresentação.
+	column 'Ordem (Margem)'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 32982aed-ff06-5d3e-96c7-87c792150fb8
+		summarizeBy: none
+		sourceColumn: ordem
+
+	/// Verdadeiro no valor de config/negocio.toml.
+	column 'Padrão (Margem)'
+		dataType: boolean
+		isHidden
+		lineageTag: 1ef1ab60-07b1-5861-8d74-82fb3290f004
+		summarizeBy: none
+		sourceColumn: padrao
+
+	partition dMargem = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaSaida & "dMargem.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"rotulo", "valor", "ordem", "padrao"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"rotulo", type text}, {"valor", type number}, {"ordem", Int64.Type}, {"padrao", type logical}} )
+				in
+				    Tipos
+

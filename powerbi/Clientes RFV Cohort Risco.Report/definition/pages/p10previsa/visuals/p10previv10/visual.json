@@ -1,0 +1,277 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.6.0/schema.json",
+  "name": "p10previv10",
+  "position": {
+    "x": 800,
+    "y": 458,
+    "z": 1000,
+    "width": 460,
+    "height": 242,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fBacktestCarteira"
+                    }
+                  },
+                  "Property": "Data da previsão"
+                }
+              },
+              "queryRef": "fBacktestCarteira.Data da previsão",
+              "nativeQueryRef": "Data da previsão",
+              "displayName": "Previsão em"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fBacktestCarteira"
+                    }
+                  },
+                  "Property": "Meses à frente (backtest)"
+                }
+              },
+              "queryRef": "fBacktestCarteira.Meses à frente (backtest)",
+              "nativeQueryRef": "Meses à frente (backtest)",
+              "displayName": "Meses"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fBacktestCarteira"
+                    }
+                  },
+                  "Property": "Base ativa prevista (backtest)"
+                }
+              },
+              "queryRef": "fBacktestCarteira.Base ativa prevista (backtest)",
+              "nativeQueryRef": "Base ativa prevista (backtest)",
+              "displayName": "Previsto"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fBacktestCarteira"
+                    }
+                  },
+                  "Property": "Base ativa real"
+                }
+              },
+              "queryRef": "fBacktestCarteira.Base ativa real",
+              "nativeQueryRef": "Base ativa real",
+              "displayName": "Real"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fBacktestCarteira"
+                    }
+                  },
+                  "Property": "Erro na base ativa"
+                }
+              },
+              "queryRef": "fBacktestCarteira.Erro na base ativa",
+              "nativeQueryRef": "Erro na base ativa",
+              "displayName": "Erro base"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fBacktestCarteira"
+                    }
+                  },
+                  "Property": "Erro na receita"
+                }
+              },
+              "queryRef": "fBacktestCarteira.Erro na receita",
+              "nativeQueryRef": "Erro na receita",
+              "displayName": "Erro receita"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fBacktestCarteira"
+                  }
+                },
+                "Property": "Data da previsão"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "objects": {
+      "values": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Backtest: previsões passadas x o que aconteceu'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1E2A33'"
+                    }
+                  }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

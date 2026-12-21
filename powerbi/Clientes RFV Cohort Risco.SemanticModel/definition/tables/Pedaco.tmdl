@@ -1,0 +1,18 @@
+/// Infraestrutura das telas HTML, não é dado de negócio: uma linha por pedaço do HTML de cada tela (o visual HTML Content aceita até 32.767 caracteres por valor).
+table Pedaco
+	isHidden
+	lineageTag: 5e7262d9-b5b7-5201-9574-0db4f838507c
+
+	/// Número do pedaço: 0 leva o CSS da tela, de 1 em diante vai o JavaScript.
+	column N
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4deb33b6-173b-5ef5-95f7-42abd3bcef14
+		summarizeBy: none
+		sourceColumn: N
+
+	partition Pedaco = m
+		mode: import
+		source = #table ( type table [N = Int64.Type], List.Transform ( {0..15}, each {_} ) )
+

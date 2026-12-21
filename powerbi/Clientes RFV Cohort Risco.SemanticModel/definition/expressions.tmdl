@@ -1,0 +1,5 @@
+/// Pasta com os parquet gravados por `python -m clientes.exportar` (saida/powerbi/, com a barra no fim). Ajuste para o caminho do seu clone do repositório.
+expression PastaSaida = "C:\clientes-rfv-cohort-risco\saida\powerbi\" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: 4ec46c8c-7a89-5b73-833a-f5d35dba5f5f
+
+	annotation PBI_ResultType = Text

@@ -1,0 +1,110 @@
+/// Públicos do simulador de campanhas: um segmento do RFV por linha, calibrado na história (notebook 12). Chance natural, ticket e valor de uma volta vêm dos dados; uplift, desconto, custo e margem são hipóteses escolhidas nas tabelas de parâmetro. Sem relação com as outras tabelas.
+table fPublicoCampanha
+	lineageTag: 16522ac8-cd97-547f-8d7e-22b5e89d16c5
+
+	/// Público da campanha (segmento do RFV na data de posição).
+	column 'Segmento'
+		dataType: string
+		lineageTag: 36788c06-354b-575a-bd13-396d67a1abf1
+		summarizeBy: none
+		sourceColumn: segmento
+		sortByColumn: 'Ordem do público'
+
+	/// 1 = Campeões ... 13 = Inativos.
+	column 'Ordem do público'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 6455f469-cb40-5b09-a19a-c0e6a002c330
+		summarizeBy: none
+		sourceColumn: ordem_segmento
+
+	/// retenção (base ativa) ou recuperação (fora da base ativa).
+	column 'Tipo de campanha'
+		dataType: string
+		lineageTag: 5c8dab34-b4f2-576d-85cf-aa5480027b5d
+		summarizeBy: none
+		sourceColumn: tipo
+
+	/// Clientes no segmento na data de posição.
+	column 'Clientes hoje'
+		dataType: int64
+		formatString: #,0
+		lineageTag: fbe1f639-a780-5d0d-bfa5-f0a6da38a438
+		summarizeBy: sum
+		sourceColumn: clientes_hoje
+
+	/// Clientes que entram no segmento por mês (média dos últimos 12 meses): o fluxo de uma campanha contínua.
+	column 'Entradas por mês'
+		dataType: double
+		formatString: #,0
+		lineageTag: 2e0ceb08-f67d-54c0-8744-419ef8d2dc29
+		summarizeBy: none
+		sourceColumn: entradas_por_mes
+
+	/// Parte do público que compra nos 90 dias seguintes sem campanha (média de várias posições passadas).
+	column 'Chance natural'
+		dataType: double
+		formatString: 0%
+		lineageTag: f03c18e3-235d-5984-9af5-b4aab3f5474b
+		summarizeBy: none
+		sourceColumn: chance_natural
+
+	/// Menor chance natural entre as posições usadas na calibragem.
+	column 'Chance natural mínima'
+		dataType: double
+		formatString: 0%
+		lineageTag: f1944de7-58e4-53f1-8947-97c0c4ce0428
+		summarizeBy: none
+		sourceColumn: chance_min
+
+	/// Maior chance natural entre as posições usadas na calibragem.
+	column 'Chance natural máxima'
+		dataType: double
+		formatString: 0%
+		lineageTag: a02630d9-53f1-5622-9a86-975c56c51f26
+		summarizeBy: none
+		sourceColumn: chance_max
+
+	/// Valor médio das compras de quem volta: é o que o cupom desconta.
+	column 'Ticket do público'
+		dataType: double
+		formatString: "R$" #,0.00
+		lineageTag: 7f8b12ef-6738-5c0f-b6e5-f7996b4280b0
+		summarizeBy: none
+		sourceColumn: ticket
+
+	/// Piso do valor de uma volta: só a compra da volta (o ticket).
+	column 'Valor da volta (piso)'
+		dataType: double
+		formatString: "R$" #,0.00
+		lineageTag: 13e19039-668a-59c3-a2a0-3b10df699858
+		summarizeBy: none
+		sourceColumn: valor_piso
+
+	/// Teto do valor de uma volta: receita em 12 meses de quem volta menos a de quem não volta (inclui perfil, não só efeito).
+	column 'Valor da volta (teto)'
+		dataType: double
+		formatString: "R$" #,0.00
+		lineageTag: 9aaeda3d-442a-58e0-a2e7-a6dd15564b23
+		summarizeBy: none
+		sourceColumn: valor_teto
+
+	/// Cliente × posição usados para calibrar.
+	column 'Observações na calibragem'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 15dfcc6f-b2ce-5d37-a774-7e7a679d18d9
+		summarizeBy: none
+		sourceColumn: observacoes
+
+	partition fPublicoCampanha = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaSaida & "fPublicoCampanha.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"segmento", "ordem_segmento", "tipo", "clientes_hoje", "entradas_por_mes", "chance_natural", "chance_min", "chance_max", "ticket", "valor_piso", "valor_teto", "observacoes"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"segmento", type text}, {"ordem_segmento", Int64.Type}, {"tipo", type text}, {"clientes_hoje", Int64.Type}, {"entradas_por_mes", type number}, {"chance_natural", type number}, {"chance_min", type number}, {"chance_max", type number}, {"ticket", type number}, {"valor_piso", type number}, {"valor_teto", type number}, {"observacoes", Int64.Type}} )
+				in
+				    Tipos
+

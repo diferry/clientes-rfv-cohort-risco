@@ -1,0 +1,48 @@
+/// Parâmetro do simulador de campanhas (escolha na segmentação). Sem relação com as outras tabelas.
+table dUplift
+	lineageTag: e1e3ab06-d934-5886-92b8-b0677790f705
+
+	/// Pontos percentuais a mais de volta em 90 dias que a campanha traz (hipótese).
+	column 'Uplift'
+		dataType: string
+		lineageTag: c36438d8-f399-5750-9a70-1854ce988b47
+		summarizeBy: none
+		sourceColumn: rotulo
+		sortByColumn: 'Ordem (Uplift)'
+
+	/// Uplift em p.p.
+	column 'Valor (Uplift)'
+		dataType: double
+		formatString: 0.0
+		isHidden
+		lineageTag: dbb341dc-4f39-581b-b17d-5abf718132c0
+		summarizeBy: none
+		sourceColumn: valor
+
+	/// Ordem de apresentação.
+	column 'Ordem (Uplift)'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: cacb5f24-9c84-5df9-a9d9-65ac993f34cd
+		summarizeBy: none
+		sourceColumn: ordem
+
+	/// Verdadeiro no valor de config/negocio.toml.
+	column 'Padrão (Uplift)'
+		dataType: boolean
+		isHidden
+		lineageTag: 9689c4ea-d374-53e3-bb1c-cba7fbc44921
+		summarizeBy: none
+		sourceColumn: padrao
+
+	partition dUplift = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaSaida & "dUplift.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"rotulo", "valor", "ordem", "padrao"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"rotulo", type text}, {"valor", type number}, {"ordem", Int64.Type}, {"padrao", type logical}} )
+				in
+				    Tipos
+

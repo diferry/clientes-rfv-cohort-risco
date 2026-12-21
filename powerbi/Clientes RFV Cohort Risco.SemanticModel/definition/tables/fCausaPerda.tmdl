@@ -1,0 +1,62 @@
+/// Perda esperada da matriz de risco repartida entre motivos (SHAP positivo dos atributos com direção de negócio, notebook 11). Sem relação com as outras tabelas.
+table fCausaPerda
+	lineageTag: 1cba996a-427b-501f-9a27-1802b348cecf
+
+	/// Motivo: silêncio, queda de frequência, pouca frequência no ano, ritmo espaçado, entrega lenta, cancelamento.
+	column 'Causa'
+		dataType: string
+		lineageTag: 88d22475-ef81-54d8-a828-027aae9c51ce
+		summarizeBy: none
+		sourceColumn: causa
+		sortByColumn: 'Ordem da causa'
+
+	/// Da maior para a menor perda atribuída.
+	column 'Ordem da causa'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: f09b484f-a60a-5743-8be7-9201e94f06ac
+		summarizeBy: none
+		sourceColumn: ordem
+
+	/// Parte da perda esperada (R$) atribuída à causa.
+	column 'Perda atribuída'
+		dataType: double
+		formatString: "R$" #,0
+		lineageTag: 6d42cc2a-9d7d-509e-8499-147fc99f0031
+		summarizeBy: sum
+		sourceColumn: perda_atribuida
+
+	/// Perda atribuída ÷ perda esperada total.
+	column '% da perda'
+		dataType: double
+		formatString: 0%
+		lineageTag: b6268ca7-0c55-5414-baf9-753b8d8bedfa
+		summarizeBy: none
+		sourceColumn: pct_da_perda
+
+	/// Clientes em que esta é a causa de maior perda.
+	column 'Clientes com a causa principal'
+		dataType: int64
+		formatString: #,0
+		lineageTag: c3aa8421-e37a-5c28-b202-72834e9039f1
+		summarizeBy: sum
+		sourceColumn: clientes_com_causa_principal
+
+	/// Verdadeiro para causas que a operação controla (entrega, cancelamento).
+	column 'Operacional'
+		dataType: boolean
+		lineageTag: d079dcbf-e351-5937-ac4b-a50a890e598d
+		summarizeBy: none
+		sourceColumn: operacional
+
+	partition fCausaPerda = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaSaida & "fCausaPerda.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"causa", "ordem", "perda_atribuida", "pct_da_perda", "clientes_com_causa_principal", "operacional"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"causa", type text}, {"ordem", Int64.Type}, {"perda_atribuida", type number}, {"pct_da_perda", type number}, {"clientes_com_causa_principal", Int64.Type}, {"operacional", type logical}} )
+				in
+				    Tipos
+

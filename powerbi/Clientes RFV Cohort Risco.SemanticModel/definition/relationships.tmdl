@@ -1,0 +1,16 @@
+relationship c6c7b81c-078b-5b6a-90a6-e32ce8d89df5
+	fromColumn: fPedido.'Data'
+	toColumn: dCalendario.'Data'
+
+relationship cbdedd8f-6d64-5321-b7de-a3c9e7cb2aa6
+	fromColumn: fPedido.'Loja'
+	toColumn: dLoja.'Loja id'
+
+relationship e2ba9aed-7f2e-543c-a8d3-52fdc3df6bf3
+	fromColumn: fPedido.'Cliente'
+	toColumn: dCliente.'Cliente'
+
+relationship 596fb480-15ba-5af8-af1e-7d87e6c48277
+	fromColumn: fRiscoCliente.'Cliente'
+	toColumn: dCliente.'Cliente'
+

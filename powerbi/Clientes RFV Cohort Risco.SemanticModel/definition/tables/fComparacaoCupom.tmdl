@@ -1,0 +1,87 @@
+/// Quem entra com e sem desconto, em 12 meses: resultados brutos e ajustados por IPW (notebook 07).
+table fComparacaoCupom
+	lineageTag: 6b2dd9f7-6e1b-5a55-82d9-dc0a7c50a041
+
+	/// O que se compara: recompra, dias com compra, receita, desconto e % das compras seguintes com desconto.
+	column 'Resultado'
+		dataType: string
+		lineageTag: cc44e6f5-04c2-5642-a487-80aeb09aee4a
+		summarizeBy: none
+		sourceColumn: resultado
+		sortByColumn: 'Ordem do resultado'
+
+	/// Ordem do resultado.
+	column 'Ordem do resultado'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 2f5fc987-2e62-51fb-a471-9b3c5e6cd16d
+		summarizeBy: none
+		sourceColumn: ordem
+
+	/// Média de quem entrou sem desconto.
+	column 'Sem desconto (bruto)'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 63b6f508-a99c-5872-9dbc-ffe6978c4466
+		summarizeBy: none
+		sourceColumn: sem_bruto
+
+	/// Média de quem entrou com desconto.
+	column 'Com desconto (bruto)'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 9cef7b1f-8eae-5ae9-8bfa-87dd424f4c93
+		summarizeBy: none
+		sourceColumn: com_bruto
+
+	/// Média ponderada por IPW de quem entrou sem desconto.
+	column 'Sem desconto (ajustado)'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 3bb8c972-73eb-5ffe-b14c-6985563f07a9
+		summarizeBy: none
+		sourceColumn: sem_ajustado
+
+	/// Média ponderada por IPW de quem entrou com desconto.
+	column 'Com desconto (ajustado)'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: e004c2d1-2008-5852-a681-3e86e1e46834
+		summarizeBy: none
+		sourceColumn: com_ajustado
+
+	/// Com menos sem, ajustado.
+	column 'Diferença ajustada'
+		dataType: double
+		formatString: +#,0.00;-#,0.00;0.00
+		lineageTag: e6653cde-0ad0-5ddc-b253-6e82e8c7a717
+		summarizeBy: none
+		sourceColumn: diferenca_ajustada
+
+	/// Limite inferior do intervalo de 90% da diferença (bootstrap).
+	column 'IC 5%'
+		dataType: double
+		formatString: +#,0.00;-#,0.00;0.00
+		lineageTag: 4f1dedcf-44f6-56fd-a73c-e4153a1312dd
+		summarizeBy: none
+		sourceColumn: ic_5
+
+	/// Limite superior do intervalo de 90% da diferença.
+	column 'IC 95%'
+		dataType: double
+		formatString: +#,0.00;-#,0.00;0.00
+		lineageTag: 2bdb2374-0890-5fe1-9cb1-38637944971d
+		summarizeBy: none
+		sourceColumn: ic_95
+
+	partition fComparacaoCupom = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaSaida & "fComparacaoCupom.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"resultado", "ordem", "sem_bruto", "com_bruto", "sem_ajustado", "com_ajustado", "diferenca_ajustada", "ic_5", "ic_95"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"resultado", type text}, {"ordem", Int64.Type}, {"sem_bruto", type number}, {"com_bruto", type number}, {"sem_ajustado", type number}, {"com_ajustado", type number}, {"diferenca_ajustada", type number}, {"ic_5", type number}, {"ic_95", type number}} )
+				in
+				    Tipos
+

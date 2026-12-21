@@ -1,0 +1,101 @@
+/// Causas que a empresa controla, testadas comparando o cliente com ele mesmo (efeito fixo, notebook 11): efeito na chance de voltar em 60 dias e o custo em 12 meses. Sem relação com as outras tabelas.
+table fCausaTestada
+	lineageTag: 7c6b0999-5ae1-5512-ba1e-38af5a34f6b2
+
+	/// Situação testada.
+	column 'Causa'
+		dataType: string
+		lineageTag: 43709864-d19e-54a5-9cf3-783b10fff408
+		summarizeBy: none
+		sourceColumn: causa
+		sortByColumn: 'Ordem da causa testada'
+
+	/// Ordem de apresentação.
+	column 'Ordem da causa testada'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: af727d24-9b45-5ca9-bf36-417308f730a2
+		summarizeBy: none
+		sourceColumn: ordem
+
+	/// Volta com a situação menos volta sem ela, sem controlar o cliente.
+	column 'Diferença bruta (p.p.)'
+		dataType: double
+		formatString: +0.0;-0.0;0.0
+		lineageTag: f66843aa-f72c-5d53-9e3a-e0b3def2bd63
+		summarizeBy: none
+		sourceColumn: diferenca_bruta
+
+	/// Mudança na chance de voltar quando o mesmo cliente passa pela situação.
+	column 'Efeito dentro do cliente (p.p.)'
+		dataType: double
+		formatString: +0.0;-0.0;0.0
+		lineageTag: a18dba8a-d219-53ee-9fb4-058e446d38e8
+		summarizeBy: none
+		sourceColumn: efeito_dentro
+
+	/// Limite inferior do intervalo de 90% (bootstrap por cliente).
+	column 'IC 5%'
+		dataType: double
+		formatString: +0.0;-0.0;0.0
+		lineageTag: 8b522b43-81c0-5571-9bb7-617eade4d1c6
+		summarizeBy: none
+		sourceColumn: ic_5
+
+	/// Limite superior do intervalo de 90%.
+	column 'IC 95%'
+		dataType: double
+		formatString: +0.0;-0.0;0.0
+		lineageTag: 2a54aa9f-8a55-54d8-b9e5-a09db2e46c18
+		summarizeBy: none
+		sourceColumn: ic_95
+
+	/// Verdadeiro quando o intervalo de 90% exclui o zero.
+	column 'Efeito confirmado'
+		dataType: boolean
+		lineageTag: 43991925-d86b-56db-9f32-818ab84833ea
+		summarizeBy: none
+		sourceColumn: significativo
+
+	/// Pedidos com a situação nos 12 meses até a posição.
+	column 'Pedidos em 12 meses'
+		dataType: int64
+		formatString: #,0
+		lineageTag: b70df086-b47e-5363-854e-48d1b52df59b
+		summarizeBy: sum
+		sourceColumn: pedidos_12m
+
+	/// Pedidos com a situação × efeito (só efeito confirmado).
+	column 'Voltas perdidas em 12 meses'
+		dataType: double
+		formatString: #,0
+		lineageTag: 2e8605db-ed2d-5fb5-a020-b25a50535141
+		summarizeBy: sum
+		sourceColumn: voltas_perdidas_12m
+
+	/// Voltas perdidas × ticket médio (piso: não conta as compras depois da volta).
+	column 'Receita perdida em 12 meses'
+		dataType: double
+		formatString: "R$" #,0
+		lineageTag: 370cd202-bf37-5016-9650-dfe620e91d5f
+		summarizeBy: sum
+		sourceColumn: receita_perdida_12m
+
+	/// Efeito confirmado (o intervalo de 90% exclui o zero) ou sem efeito detectável.
+	column 'Conclusão'
+		dataType: string
+		lineageTag: ff6e944a-2a04-5c11-b29a-2f42e26714fb
+		summarizeBy: none
+		sourceColumn: conclusao
+
+	partition fCausaTestada = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaSaida & "fCausaTestada.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"causa", "ordem", "diferenca_bruta", "efeito_dentro", "ic_5", "ic_95", "significativo", "pedidos_12m", "voltas_perdidas_12m", "receita_perdida_12m", "conclusao"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"causa", type text}, {"ordem", Int64.Type}, {"diferenca_bruta", type number}, {"efeito_dentro", type number}, {"ic_5", type number}, {"ic_95", type number}, {"significativo", type logical}, {"pedidos_12m", Int64.Type}, {"voltas_perdidas_12m", type number}, {"receita_perdida_12m", type number}, {"conclusao", type text}} )
+				in
+				    Tipos
+

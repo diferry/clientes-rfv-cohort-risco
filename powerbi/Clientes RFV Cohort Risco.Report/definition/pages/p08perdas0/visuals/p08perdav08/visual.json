@@ -1,0 +1,300 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.6.0/schema.json",
+  "name": "p08perdav08",
+  "position": {
+    "x": 20,
+    "y": 530,
+    "z": 800,
+    "width": 1240,
+    "height": 170,
+    "tabOrder": 800
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fCausaTestada"
+                    }
+                  },
+                  "Property": "Causa"
+                }
+              },
+              "queryRef": "fCausaTestada.Causa",
+              "nativeQueryRef": "Causa"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fCausaTestada"
+                    }
+                  },
+                  "Property": "Diferença bruta (p.p.)"
+                }
+              },
+              "queryRef": "fCausaTestada.Diferença bruta (p.p.)",
+              "nativeQueryRef": "Diferença bruta (p.p.)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fCausaTestada"
+                    }
+                  },
+                  "Property": "Efeito dentro do cliente (p.p.)"
+                }
+              },
+              "queryRef": "fCausaTestada.Efeito dentro do cliente (p.p.)",
+              "nativeQueryRef": "Efeito dentro do cliente (p.p.)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fCausaTestada"
+                    }
+                  },
+                  "Property": "IC 5%"
+                }
+              },
+              "queryRef": "fCausaTestada.IC 5%",
+              "nativeQueryRef": "IC 5%"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fCausaTestada"
+                    }
+                  },
+                  "Property": "IC 95%"
+                }
+              },
+              "queryRef": "fCausaTestada.IC 95%",
+              "nativeQueryRef": "IC 95%"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fCausaTestada"
+                    }
+                  },
+                  "Property": "Pedidos em 12 meses"
+                }
+              },
+              "queryRef": "fCausaTestada.Pedidos em 12 meses",
+              "nativeQueryRef": "Pedidos em 12 meses"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fCausaTestada"
+                    }
+                  },
+                  "Property": "Voltas perdidas em 12 meses"
+                }
+              },
+              "queryRef": "fCausaTestada.Voltas perdidas em 12 meses",
+              "nativeQueryRef": "Voltas perdidas em 12 meses"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fCausaTestada"
+                    }
+                  },
+                  "Property": "Receita perdida em 12 meses"
+                }
+              },
+              "queryRef": "fCausaTestada.Receita perdida em 12 meses",
+              "nativeQueryRef": "Receita perdida em 12 meses"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fCausaTestada"
+                    }
+                  },
+                  "Property": "Conclusão"
+                }
+              },
+              "queryRef": "fCausaTestada.Conclusão",
+              "nativeQueryRef": "Conclusão"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fCausaTestada"
+                  }
+                },
+                "Property": "Causa"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "objects": {
+      "values": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Causas que a empresa controla: efeito na volta em 60 dias, comparando o cliente com ele mesmo'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1E2A33'"
+                    }
+                  }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

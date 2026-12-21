@@ -1,0 +1,177 @@
+/// Previsão da carteira identificada em 3, 6, 9 e 12 meses (cadeia de Markov trimestral entre segmentos + entrada de novos, notebook 13), por ritmo de calibragem e cenário de campanha. Faixa = 80% das simulações que sorteiam trimestres observados. Sem relação com as outras tabelas.
+table fPrevisaoCarteira
+	lineageTag: 2b05abe1-ed81-5a6d-8e1a-4e9fa136ae2a
+
+	/// Trimestres usados para calibrar: todos (médio) ou os 3 últimos (recente).
+	column 'Ritmo'
+		dataType: string
+		lineageTag: 7d8294eb-b235-51a0-8ec3-ea6c042d6fa5
+		summarizeBy: none
+		sourceColumn: ritmo
+		sortByColumn: 'Ordem do ritmo'
+
+	/// 1 = médio, 2 = recente.
+	column 'Ordem do ritmo'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 7e95fe47-a883-5f31-a212-f8503f22d35b
+		summarizeBy: none
+		sourceColumn: ordem_ritmo
+
+	/// sem campanha; contato sem cupom em todos os públicos; contato + cupom em Recuperáveis e Inativos.
+	column 'Cenário'
+		dataType: string
+		lineageTag: bea4060a-be04-5aee-aff6-13693962db4f
+		summarizeBy: none
+		sourceColumn: cenario
+		sortByColumn: 'Ordem do cenário'
+
+	/// Ordem de apresentação.
+	column 'Ordem do cenário'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: b4ecc04c-9d37-58dd-9509-8c9ea6b34a4b
+		summarizeBy: none
+		sourceColumn: ordem_cenario
+
+	/// 0 = hoje (data de posição).
+	column 'Meses à frente'
+		dataType: int64
+		formatString: 0
+		lineageTag: 51c6aee3-03ed-5409-a991-60f82c2ae41f
+		summarizeBy: none
+		sourceColumn: meses
+
+	/// hoje, 3 meses ... 12 meses.
+	column 'Horizonte'
+		dataType: string
+		lineageTag: 113ef45f-65f5-5266-a3fe-8924bc6ed985
+		summarizeBy: none
+		sourceColumn: horizonte
+		sortByColumn: 'Meses à frente'
+
+	/// Trimestres observados usados no ritmo.
+	column 'Trimestres de calibragem'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 51e95f36-1fe2-5882-bbfa-c296bcdbc5e4
+		summarizeBy: none
+		sourceColumn: trimestres_de_calibragem
+
+	/// Clientes identificados na base ativa no fim do período (projeção central).
+	column 'Base ativa prevista'
+		dataType: double
+		formatString: #,0
+		lineageTag: a98621e7-6efc-57f1-92e6-bb66993b50b8
+		summarizeBy: none
+		sourceColumn: base_ativa
+
+	/// Limite inferior da faixa de 80%.
+	column 'Base ativa (p10)'
+		dataType: double
+		formatString: #,0
+		lineageTag: 59266aa0-c183-5ab2-ba9c-0ce526c313fd
+		summarizeBy: none
+		sourceColumn: base_ativa_p10
+
+	/// Limite superior da faixa de 80%.
+	column 'Base ativa (p90)'
+		dataType: double
+		formatString: #,0
+		lineageTag: bb1f14ce-8dce-57a8-90f0-28e973cdd22b
+		summarizeBy: none
+		sourceColumn: base_ativa_p90
+
+	/// Receita identificada prevista no trimestre que termina no mês (mês 0 = último trimestre real).
+	column 'Receita do trimestre'
+		dataType: double
+		formatString: "R$" #,0
+		lineageTag: efe01430-2afc-55c2-9db9-ff8c9fd7a758
+		summarizeBy: none
+		sourceColumn: receita
+
+	/// Limite inferior da faixa de 80%.
+	column 'Receita do trimestre (p10)'
+		dataType: double
+		formatString: "R$" #,0
+		lineageTag: 13c58b6b-b854-5ced-abaa-49f4969f607a
+		summarizeBy: none
+		sourceColumn: receita_p10
+
+	/// Limite superior da faixa de 80%.
+	column 'Receita do trimestre (p90)'
+		dataType: double
+		formatString: "R$" #,0
+		lineageTag: 9ef9fbb7-9a94-5140-af0a-d7ee58a71f12
+		summarizeBy: none
+		sourceColumn: receita_p90
+
+	/// Receita prevista somada desde hoje.
+	column 'Receita acumulada'
+		dataType: double
+		formatString: "R$" #,0
+		lineageTag: d27de39a-64be-5457-9d77-cae353ad48be
+		summarizeBy: none
+		sourceColumn: receita_acumulada
+
+	/// Contato + cupom no trimestre.
+	column 'Custo da campanha no trimestre'
+		dataType: double
+		formatString: "R$" #,0
+		lineageTag: 44a67ebd-9d2c-5629-9f91-558428070626
+		summarizeBy: none
+		sourceColumn: custo
+
+	/// Custo da campanha somado desde hoje.
+	column 'Custo acumulado'
+		dataType: double
+		formatString: "R$" #,0
+		lineageTag: 6e4b1a60-1257-5124-a237-aebf2eed3f0c
+		summarizeBy: none
+		sourceColumn: custo_acumulado
+
+	/// Receita acumulada menos a do cenário sem campanha no mesmo ritmo.
+	column 'Receita a mais acumulada'
+		dataType: double
+		formatString: "R$" #,0
+		lineageTag: 22e09e8d-2d51-56d3-82ef-2cd002aed446
+		summarizeBy: none
+		sourceColumn: receita_a_mais
+
+	/// Receita a mais × margem (config/negocio.toml).
+	column 'Margem a mais acumulada'
+		dataType: double
+		formatString: "R$" #,0
+		lineageTag: adc70c7a-99a7-5708-8a30-0287bc11aa46
+		summarizeBy: none
+		sourceColumn: margem_a_mais
+
+	/// Margem a mais menos custo acumulado.
+	column 'Resultado acumulado'
+		dataType: double
+		formatString: "R$" #,0
+		lineageTag: 7f37e824-34d1-5ff3-9013-84c7c826111c
+		summarizeBy: none
+		sourceColumn: resultado
+
+	/// Base ativa prevista menos a do cenário sem campanha.
+	column 'Base ativa a mais'
+		dataType: double
+		formatString: #,0
+		lineageTag: 5ff5683a-59f6-55b6-97cc-d8ea38e433b4
+		summarizeBy: none
+		sourceColumn: base_ativa_a_mais
+
+	partition fPrevisaoCarteira = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaSaida & "fPrevisaoCarteira.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"ritmo", "ordem_ritmo", "cenario", "ordem_cenario", "meses", "horizonte", "trimestres_de_calibragem", "base_ativa", "base_ativa_p10", "base_ativa_p90", "receita", "receita_p10", "receita_p90", "receita_acumulada", "custo", "custo_acumulado", "receita_a_mais", "margem_a_mais", "resultado", "base_ativa_a_mais"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"ritmo", type text}, {"ordem_ritmo", Int64.Type}, {"cenario", type text}, {"ordem_cenario", Int64.Type}, {"meses", Int64.Type}, {"horizonte", type text}, {"trimestres_de_calibragem", Int64.Type}, {"base_ativa", type number}, {"base_ativa_p10", type number}, {"base_ativa_p90", type number}, {"receita", type number}, {"receita_p10", type number}, {"receita_p90", type number}, {"receita_acumulada", type number}, {"custo", type number}, {"custo_acumulado", type number}, {"receita_a_mais", type number}, {"margem_a_mais", type number}, {"resultado", type number}, {"base_ativa_a_mais", type number}} )
+				in
+				    Tipos
+

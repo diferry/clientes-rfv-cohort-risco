@@ -1,0 +1,44 @@
+/// Curvas de permanência do cliente novo (Kaplan-Meier, notebook 10): parte ainda na base ativa a cada semana, do dia 91 ao 365, por recorte. Sem relação com as outras tabelas.
+table fPermanencia
+	lineageTag: 8a49a240-3c3e-51c4-bc56-8bf6c765461f
+
+	/// Como os clientes são divididos: positivou em 90 dias, desconto na entrada, loja de entrada ou entrega da 1ª compra.
+	column 'Recorte'
+		dataType: string
+		lineageTag: 5c70cdf4-6012-5986-b13c-b8789ca6c37d
+		summarizeBy: none
+		sourceColumn: recorte
+
+	/// Grupo dentro do recorte.
+	column 'Grupo'
+		dataType: string
+		lineageTag: 2f7f85bd-5ac7-5e09-b619-ab43069b3b86
+		summarizeBy: none
+		sourceColumn: grupo
+
+	/// Dias desde a primeira compra (semanal).
+	column 'Dias desde a primeira compra'
+		dataType: int64
+		formatString: 0
+		lineageTag: f7b275a0-2dee-5a4d-8db5-b568368322f4
+		summarizeBy: none
+		sourceColumn: dias
+
+	/// Parte dos clientes do grupo ainda sem completar 90 dias sem comprar.
+	column 'Ainda na base ativa'
+		dataType: double
+		formatString: 0%
+		lineageTag: 21e9fc65-4d6d-5444-8601-c230074ca663
+		summarizeBy: none
+		sourceColumn: sobrevivencia
+
+	partition fPermanencia = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaSaida & "fPermanencia.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"recorte", "grupo", "dias", "sobrevivencia"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"recorte", type text}, {"grupo", type text}, {"dias", Int64.Type}, {"sobrevivencia", type number}} )
+				in
+				    Tipos
+

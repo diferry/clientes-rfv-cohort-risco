@@ -1,0 +1,37 @@
+/// Regra de negócio do RFV: a nota de recência e a de frequência definem o segmento. Editável: mudar a grade muda o segmento nas medidas RFV. Os cortes que dão as notas estão em dCorteRFV. Sem relação com as outras tabelas.
+table dGradeRFV
+	lineageTag: 197e0f7a-597e-53dc-95b9-4b4b115fe2b9
+
+	/// Nota de 1 a 5 pelos dias sem comprar (cortes em dCorteRFV).
+	column 'Nota de recência'
+		dataType: int64
+		formatString: 0
+		lineageTag: ad2758c1-3123-52bd-be1c-a3c9c506c3aa
+		summarizeBy: none
+		sourceColumn: nota_recencia
+
+	/// Nota de 1 a 5 pelos dias com compra na janela (cortes em dCorteRFV).
+	column 'Nota de frequência'
+		dataType: int64
+		formatString: 0
+		lineageTag: ae49283b-fdfd-5070-992c-84143de3be65
+		summarizeBy: none
+		sourceColumn: nota_frequencia
+
+	/// Segmento que sai do par de notas.
+	column 'Segmento'
+		dataType: string
+		lineageTag: 69bb34a3-3dd7-5ea5-96c6-dfc6018cfa8f
+		summarizeBy: none
+		sourceColumn: segmento
+
+	partition dGradeRFV = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaSaida & "dGradeRFV.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"nota_recencia", "nota_frequencia", "segmento"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"nota_recencia", Int64.Type}, {"nota_frequencia", Int64.Type}, {"segmento", type text}} )
+				in
+				    Tipos
+

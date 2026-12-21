@@ -1,0 +1,71 @@
+/// Efeito do tempo de entrega na volta do cliente em 60 dias, comparando o cliente com ele mesmo (efeito fixo por cliente, notebook 08), ao lado do número bruto.
+table fEfeitoEntrega
+	lineageTag: b1cffb1b-1a19-55e2-804e-e86655b5fca2
+
+	/// Faixa do tempo de entrega.
+	column 'Faixa de entrega'
+		dataType: string
+		lineageTag: 39b0ef34-ce40-5538-abb7-eb1232999bb5
+		summarizeBy: none
+		sourceColumn: faixa_entrega
+		sortByColumn: 'Ordem da faixa'
+
+	/// Ordem da faixa.
+	column 'Ordem da faixa'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: d1ff1f52-31c0-582b-bff4-606ff0f4c8fc
+		summarizeBy: none
+		sourceColumn: ordem
+
+	/// Parte dos pedidos da faixa seguidos de nova compra em 60 dias, sem controlar o cliente.
+	column 'Volta em 60 dias (bruta)'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 5ab75114-87d4-540b-b141-3c1663f448a6
+		summarizeBy: none
+		sourceColumn: volta_60d_bruta
+
+	/// Diferença na chance de voltar em 60 dias em relação à média do próprio cliente, em pontos percentuais.
+	column 'Efeito dentro do cliente (p.p.)'
+		dataType: double
+		formatString: +0.0;-0.0;0.0
+		lineageTag: b2a6f7b6-3cf2-5246-bb00-3d315a59b3da
+		summarizeBy: none
+		sourceColumn: efeito_pp
+
+	/// Limite inferior do intervalo de 90% (bootstrap por cliente).
+	column 'IC 5%'
+		dataType: double
+		formatString: +0.0;-0.0;0.0
+		lineageTag: 6de2f1bc-3755-5899-902d-8d91baa68b2a
+		summarizeBy: none
+		sourceColumn: ic_5
+
+	/// Limite superior do intervalo de 90%.
+	column 'IC 95%'
+		dataType: double
+		formatString: +0.0;-0.0;0.0
+		lineageTag: d0d8503c-83a7-5143-aca6-f0b5a9952045
+		summarizeBy: none
+		sourceColumn: ic_95
+
+	/// Pedidos na faixa (só clientes com pedidos em mais de uma faixa).
+	column 'Pedidos'
+		dataType: int64
+		formatString: 0
+		lineageTag: 9fc55f7a-3321-52b2-a217-df90beb5de82
+		summarizeBy: sum
+		sourceColumn: pedidos
+
+	partition fEfeitoEntrega = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaSaida & "fEfeitoEntrega.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"faixa_entrega", "ordem", "volta_60d_bruta", "efeito_pp", "ic_5", "ic_95", "pedidos"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"faixa_entrega", type text}, {"ordem", Int64.Type}, {"volta_60d_bruta", type number}, {"efeito_pp", type number}, {"ic_5", type number}, {"ic_95", type number}, {"pedidos", Int64.Type}} )
+				in
+				    Tipos
+

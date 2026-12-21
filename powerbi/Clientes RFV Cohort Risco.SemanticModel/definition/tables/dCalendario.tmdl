@@ -1,0 +1,119 @@
+/// Um dia por linha, do mês de início da base ao fim do ano da posição, com o clima do dia. A data de posição do RFV é o último dia do período filtrado.
+table dCalendario
+	lineageTag: 7b6c4211-fe4a-53d4-beb4-c5292fe13a12
+	dataCategory: Time
+
+	/// Dia (chave).
+	column 'Data'
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		isKey
+		lineageTag: 43db10a8-c2de-52ea-b5fe-79eb5f3574c0
+		summarizeBy: none
+		sourceColumn: data
+
+	/// Ano.
+	column 'Ano'
+		dataType: int64
+		formatString: 0
+		lineageTag: da5cb54f-ae2a-57f2-8d35-dde99ee4c6df
+		summarizeBy: none
+		sourceColumn: ano
+
+	/// Número do mês (1 a 12).
+	column 'Mês número'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: d525affb-2765-5461-a84e-9ff5a6cfe69d
+		summarizeBy: none
+		sourceColumn: mes_num
+
+	/// Mês abreviado (jan a dez).
+	column 'Mês'
+		dataType: string
+		lineageTag: 6a945feb-0bc8-5707-94e1-5edd39f45da3
+		summarizeBy: none
+		sourceColumn: mes
+		sortByColumn: 'Mês número'
+
+	/// Primeiro dia do mês (usado pelo cohort).
+	column 'Início do mês'
+		dataType: dateTime
+		formatString: mmm/yy
+		lineageTag: c381fdd0-660d-540b-aac1-199cdad2ccd7
+		summarizeBy: none
+		sourceColumn: inicio_mes
+
+	/// Mês e ano (ex.: nov/23).
+	column 'Ano-mês'
+		dataType: string
+		lineageTag: e332d2d9-0136-552b-8b8e-af6a29b805a6
+		summarizeBy: none
+		sourceColumn: ano_mes
+		sortByColumn: 'Ordem ano-mês'
+
+	/// Ano × 100 + mês, para ordenar o Ano-mês.
+	column 'Ordem ano-mês'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: a1fbc60b-b6d0-55c5-a829-cd4f53f9ce1e
+		summarizeBy: none
+		sourceColumn: ordem_ano_mes
+
+	/// 1 = segunda ... 7 = domingo.
+	column 'Dia da semana número'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 874430b6-3866-5cfc-8bb9-114d81158c3b
+		summarizeBy: none
+		sourceColumn: dia_semana_num
+
+	/// Segunda a domingo.
+	column 'Dia da semana'
+		dataType: string
+		lineageTag: 020720dd-548e-5547-abb2-efbaf9cf5d4f
+		summarizeBy: none
+		sourceColumn: dia_semana
+		sortByColumn: 'Dia da semana número'
+
+	/// Verdadeiro de sexta a domingo, os dias de pico do delivery.
+	column 'Sexta a domingo'
+		dataType: boolean
+		lineageTag: 6400a972-ac5c-5f7d-a6cd-767f5aee7788
+		summarizeBy: none
+		sourceColumn: fim_de_semana
+
+	/// segunda a quinta ou sexta a domingo.
+	column 'Período da semana'
+		dataType: string
+		lineageTag: b68af588-abf8-57b1-bda2-90d54d1645b0
+		summarizeBy: none
+		sourceColumn: periodo_semana
+
+	/// Condição do tempo no dia: Ensolarado, Nublado, Garoa, Chuvoso ou Sem registro.
+	column 'Clima'
+		dataType: string
+		lineageTag: 2a2044ca-edf4-5d78-bf73-83274d846e7a
+		summarizeBy: none
+		sourceColumn: clima
+
+	/// Frio, Ameno ou Quente, relativo ao próprio local (terços da máxima do dia, sem graus).
+	column 'Sensação térmica'
+		dataType: string
+		lineageTag: 0db0cd70-47d3-5339-8768-b910589b3e00
+		summarizeBy: none
+		sourceColumn: sensacao_termica
+
+	partition dCalendario = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaSaida & "dCalendario.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"data", "ano", "mes_num", "mes", "inicio_mes", "ano_mes", "ordem_ano_mes", "dia_semana_num", "dia_semana", "fim_de_semana", "periodo_semana", "clima", "sensacao_termica"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"data", type date}, {"ano", Int64.Type}, {"mes_num", Int64.Type}, {"mes", type text}, {"inicio_mes", type date}, {"ano_mes", type text}, {"ordem_ano_mes", Int64.Type}, {"dia_semana_num", Int64.Type}, {"dia_semana", type text}, {"fim_de_semana", type logical}, {"periodo_semana", type text}, {"clima", type text}, {"sensacao_termica", type text}} )
+				in
+				    Tipos
+

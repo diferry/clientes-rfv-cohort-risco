@@ -1,0 +1,38 @@
+/// Os 13 segmentos do RFV, em ordem, com a ação sugerida. Não tem relação com as outras tabelas: as medidas RFV leem o segmento selecionado e calculam quantos clientes caem nele na data de posição.
+table dSegmento
+	lineageTag: dfbf1468-1027-5167-a7c1-f6f176682880
+
+	/// Nome do segmento (Campeões ... Inativos).
+	column 'Segmento'
+		dataType: string
+		lineageTag: 1ea75a35-8f80-5172-a3d5-4b843769461b
+		summarizeBy: none
+		sourceColumn: segmento
+		sortByColumn: 'Ordem do segmento'
+
+	/// Ordem de apresentação, do melhor ao pior.
+	column 'Ordem do segmento'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: da5666bc-b0d3-5995-954b-6b542cfe8180
+		summarizeBy: none
+		sourceColumn: ordem
+
+	/// O que fazer com quem está no segmento.
+	column 'Ação sugerida'
+		dataType: string
+		lineageTag: ea80b52f-5434-5d12-b97c-90b1224cbf64
+		summarizeBy: none
+		sourceColumn: acao_sugerida
+
+	partition dSegmento = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaSaida & "dSegmento.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"segmento", "ordem", "acao_sugerida"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"segmento", type text}, {"ordem", Int64.Type}, {"acao_sugerida", type text}} )
+				in
+				    Tipos
+

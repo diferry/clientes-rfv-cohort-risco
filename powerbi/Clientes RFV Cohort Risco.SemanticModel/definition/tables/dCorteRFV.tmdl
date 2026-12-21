@@ -1,0 +1,38 @@
+/// Cortes do RFV, parametrizados em config/negocio.toml (no case, o ciclo de compra do food service). As medidas RFV dão ao cliente a maior nota cujo corte ele atinge. Para outro negócio, mude a configuração e rode o pipeline.
+table dCorteRFV
+	lineageTag: c162440a-9023-51ac-a77c-ee5524871d8c
+
+	/// Nota de 5 (melhor) a 1.
+	column 'Nota'
+		dataType: int64
+		formatString: 0
+		lineageTag: 427b5d28-556c-5e1b-ae6e-91225bfa5fb6
+		summarizeBy: none
+		sourceColumn: nota
+
+	/// Dias sem comprar até este limite dão a nota. Acima do corte da nota 1, o cliente sai da base ativa.
+	column 'Recência até (dias)'
+		dataType: int64
+		formatString: 0
+		lineageTag: fa26f4da-863f-545d-b005-785334ef5df8
+		summarizeBy: none
+		sourceColumn: recencia_ate
+
+	/// Dias com compra na janela a partir dos quais o cliente recebe a nota.
+	column 'Frequência mínima'
+		dataType: int64
+		formatString: 0
+		lineageTag: 36a24391-3c9a-5c73-99de-4aa3a138cdde
+		summarizeBy: none
+		sourceColumn: frequencia_minima
+
+	partition dCorteRFV = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaSaida & "dCorteRFV.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"nota", "recencia_ate", "frequencia_minima"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"nota", Int64.Type}, {"recencia_ate", Int64.Type}, {"frequencia_minima", Int64.Type}} )
+				in
+				    Tipos
+

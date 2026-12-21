@@ -1,0 +1,36 @@
+/// Parâmetros do RFV além dos cortes (config/negocio.toml): limite dos Recuperáveis e janela da frequência e do valor.
+table dParametroRFV
+	lineageTag: 3a26ce93-56aa-5eb4-bf0d-e738b83cf06a
+
+	/// Nome do parâmetro.
+	column 'Parâmetro'
+		dataType: string
+		lineageTag: cbb96bf3-d39f-5ade-a64a-86e8c5884c46
+		summarizeBy: none
+		sourceColumn: parametro
+
+	/// Valor do parâmetro, em dias.
+	column 'Valor'
+		dataType: int64
+		formatString: 0
+		lineageTag: 84bf98c1-464f-5fb0-a72c-e9f2b94d536d
+		summarizeBy: none
+		sourceColumn: valor
+
+	/// O que o parâmetro controla.
+	column 'Descrição'
+		dataType: string
+		lineageTag: 162c28a9-76cd-5257-9733-28aa77c8fb0e
+		summarizeBy: none
+		sourceColumn: descricao
+
+	partition dParametroRFV = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaSaida & "dParametroRFV.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"parametro", "valor", "descricao"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"parametro", type text}, {"valor", Int64.Type}, {"descricao", type text}} )
+				in
+				    Tipos
+

@@ -1,0 +1,48 @@
+/// Parâmetro do simulador de campanhas (escolha na segmentação). Sem relação com as outras tabelas.
+table dCustoContato
+	lineageTag: f7c7ebcb-8656-57a5-bad0-37337b250f22
+
+	/// R$ por cliente contatado (mensagem, disparo), na escala de valores da base.
+	column 'Custo por contato'
+		dataType: string
+		lineageTag: 2d0754bc-32b8-59ff-b640-da67237fa6f9
+		summarizeBy: none
+		sourceColumn: rotulo
+		sortByColumn: 'Ordem (Custo por contato)'
+
+	/// Custo em R$.
+	column 'Valor (Custo por contato)'
+		dataType: double
+		formatString: "R$" #,0.00
+		isHidden
+		lineageTag: ef4a47f1-85bb-5dce-aca6-2f4b33a1329f
+		summarizeBy: none
+		sourceColumn: valor
+
+	/// Ordem de apresentação.
+	column 'Ordem (Custo por contato)'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 62bbf0be-80d9-5512-997e-8d5745431717
+		summarizeBy: none
+		sourceColumn: ordem
+
+	/// Verdadeiro no valor de config/negocio.toml.
+	column 'Padrão (Custo por contato)'
+		dataType: boolean
+		isHidden
+		lineageTag: 953f17e8-9990-5379-987c-def27d921505
+		summarizeBy: none
+		sourceColumn: padrao
+
+	partition dCustoContato = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaSaida & "dCustoContato.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"rotulo", "valor", "ordem", "padrao"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"rotulo", type text}, {"valor", type number}, {"ordem", Int64.Type}, {"padrao", type logical}} )
+				in
+				    Tipos
+

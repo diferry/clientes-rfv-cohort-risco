@@ -1,0 +1,167 @@
+/// Matriz de risco dos clientes recorrentes ativos (2 ou mais compras em 12 meses e compra nos últimos 90 dias) na data de posição: probabilidade de abandono em 90 dias, valor em jogo, perda esperada, ação e motivo. Calculada pelo Python (notebook 09).
+table fRiscoCliente
+	lineageTag: 16c3dc95-cf56-55f3-a0aa-79ee2e011013
+
+	/// Código do cliente (liga com dCliente).
+	column 'Cliente'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 938f3a13-4f23-5749-b628-44edf53dc0ac
+		summarizeBy: none
+		sourceColumn: cliente_id
+
+	/// Chance de nenhuma compra nos 90 dias seguintes: média do MBG/NBD com o gradient boosting.
+	column 'Probabilidade de abandono'
+		dataType: double
+		formatString: 0%
+		lineageTag: 5e5951c1-6c66-53db-99f2-79ccae64ed90
+		summarizeBy: none
+		sourceColumn: p_abandono
+
+	/// Probabilidade de abandono pelo gradient boosting com restrições monotônicas.
+	column 'Probabilidade pelo boosting'
+		dataType: double
+		formatString: 0%
+		lineageTag: f688af20-2381-5861-aeba-663c52dacd08
+		summarizeBy: none
+		sourceColumn: p_boosting
+
+	/// Probabilidade de nenhuma compra em 13 semanas pelo MBG/NBD.
+	column 'Probabilidade pelo MBG/NBD'
+		dataType: double
+		formatString: 0%
+		lineageTag: 5b827493-bf27-5cc7-a63f-086704b154e4
+		summarizeBy: none
+		sourceColumn: p_sem_compra
+
+	/// Valor esperado do cliente em 12 meses (já desconta o abandono).
+	column 'CLV 12 meses'
+		dataType: double
+		formatString: "R$" #,0.00
+		lineageTag: ef32150a-942e-53f9-9a51-d6cc63f25052
+		summarizeBy: none
+		sourceColumn: clv
+
+	/// O que o cliente deve gastar em 12 meses se continuar ativo: CLV ÷ P(ativo).
+	column 'Valor em jogo'
+		dataType: double
+		formatString: "R$" #,0.00
+		lineageTag: 883c6ddb-28e0-526c-8114-6f1795661c1b
+		summarizeBy: sum
+		sourceColumn: valor_em_jogo
+
+	/// Probabilidade de abandono × valor em jogo (R$).
+	column 'Perda esperada'
+		dataType: double
+		formatString: "R$" #,0.00
+		lineageTag: a1802244-5fab-5f5a-8ab5-24cf0a6398a6
+		summarizeBy: sum
+		sourceColumn: perda_esperada
+
+	/// Probabilidade de abandono em faixas de 20 pontos: muito baixo ... muito alto.
+	column 'Faixa de risco'
+		dataType: string
+		lineageTag: 520bbd5d-6e4b-5c47-87c5-0466555f37a7
+		summarizeBy: none
+		sourceColumn: faixa_risco
+		sortByColumn: 'Ordem do risco'
+
+	/// 1 = muito baixo ... 5 = muito alto.
+	column 'Ordem do risco'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: c8d78de8-f456-5652-bd6d-ef8cc1cd511d
+		summarizeBy: none
+		sourceColumn: ordem_risco
+
+	/// Quintil do valor em jogo entre os clientes da matriz: muito baixo ... muito alto.
+	column 'Faixa de valor'
+		dataType: string
+		lineageTag: 96f81683-cd4b-56ed-a997-c90950dfee6c
+		summarizeBy: none
+		sourceColumn: faixa_valor
+		sortByColumn: 'Quintil de valor'
+
+	/// 1 = quintil mais baixo ... 5 = mais alto.
+	column 'Quintil de valor'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: abd065dd-ac6a-5af1-b60a-6eb0eac4703e
+		summarizeBy: none
+		sourceColumn: quintil_valor
+
+	/// Regra de negócio da matriz: o custo da ação acompanha o valor; a urgência, o risco (1 = contato pessoal ... 6 = sem ação).
+	column 'Ação'
+		dataType: string
+		lineageTag: 2f0eb7ac-d2f5-593b-8333-984dd0ec8114
+		summarizeBy: none
+		sourceColumn: acao
+
+	/// Os dois atributos que mais elevam o risco do cliente (SHAP), em texto.
+	column 'Motivos'
+		dataType: string
+		lineageTag: aa5c14f1-c096-5a18-857e-973612033906
+		summarizeBy: none
+		sourceColumn: motivos
+
+	/// Dias desde a última compra na data de posição.
+	column 'Dias sem comprar'
+		dataType: int64
+		formatString: 0
+		lineageTag: 5c89e42a-5b61-5185-bf9e-b44e2bf164bc
+		summarizeBy: none
+		sourceColumn: recencia
+
+	/// Dias com compra nos 12 meses até a posição.
+	column 'Compras em 12 meses'
+		dataType: int64
+		formatString: 0
+		lineageTag: 3a716155-fb1d-5aa3-a388-7d568460f472
+		summarizeBy: none
+		sourceColumn: compras_365
+
+	/// Data em que o risco foi calculado.
+	column 'Data de posição'
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 7dc93001-2ab2-595b-8225-6b3a5fdc005c
+		summarizeBy: none
+		sourceColumn: posicao
+
+	/// Segmento RFV na data de posição.
+	column 'Segmento'
+		dataType: string
+		lineageTag: 08d07406-3037-58f4-b232-23b0c941bd88
+		summarizeBy: none
+		sourceColumn: segmento
+		sortByColumn: 'Ordem do segmento'
+
+	/// 1 = Campeões ... 13 = Inativos.
+	column 'Ordem do segmento'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 5642a7c3-0cef-5196-90bc-db001d56e324
+		summarizeBy: none
+		sourceColumn: ordem_segmento
+
+	/// Motivo com a maior parte da perda esperada do cliente (atribuição por SHAP, notebook 11). É o que o modelo enxerga, não prova de causa.
+	column 'Causa principal'
+		dataType: string
+		lineageTag: 7f4ab4bf-9b77-55a3-81fc-4781abe81ae6
+		summarizeBy: none
+		sourceColumn: causa_principal
+
+	partition fRiscoCliente = m
+		mode: import
+		source =
+				let
+				    Fonte = Parquet.Document ( File.Contents ( PastaSaida & "fRiscoCliente.parquet" ) ),
+				    Colunas = Table.SelectColumns ( Fonte, {"cliente_id", "p_abandono", "p_boosting", "p_sem_compra", "clv", "valor_em_jogo", "perda_esperada", "faixa_risco", "ordem_risco", "faixa_valor", "quintil_valor", "acao", "motivos", "recencia", "compras_365", "posicao", "segmento", "ordem_segmento", "causa_principal"} ),
+				    Tipos = Table.TransformColumnTypes ( Colunas, {{"cliente_id", Int64.Type}, {"p_abandono", type number}, {"p_boosting", type number}, {"p_sem_compra", type number}, {"clv", type number}, {"valor_em_jogo", type number}, {"perda_esperada", type number}, {"faixa_risco", type text}, {"ordem_risco", Int64.Type}, {"faixa_valor", type text}, {"quintil_valor", Int64.Type}, {"acao", type text}, {"motivos", type text}, {"recencia", Int64.Type}, {"compras_365", Int64.Type}, {"posicao", type date}, {"segmento", type text}, {"ordem_segmento", Int64.Type}, {"causa_principal", type text}} )
+				in
+				    Tipos
+
